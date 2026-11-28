@@ -16,6 +16,7 @@ import { BRAND } from "@binarysust/ui/lib/brand";
 import { formatFull, formatShort, formatTime } from "~/lib/format";
 import type { EventCard } from "~/content/slices";
 import { useUpcoming } from "~/lib/useNow";
+import { JoinLink } from "~/features/membership/components/JoinLink";
 
 const route = getRouteApi("/");
 
@@ -280,6 +281,9 @@ export function LandingPage() {
             </p>
           </div>
           <div className="flex flex-col items-start gap-3 md:pt-2">
+            <JoinLink className={buttonVariants()}>
+              Apply for membership <Icon name="arrow" size={18} />
+            </JoinLink>
             <Link to="/events" className={buttonVariants()}>
               See upcoming events <Icon name="arrow" size={18} />
             </Link>

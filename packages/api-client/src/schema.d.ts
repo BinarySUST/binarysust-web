@@ -291,6 +291,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/membership/drives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every Membership Drive, newest first */
+        get: operations["getMembershipDrives"];
+        put?: never;
+        /** Open a Membership Drive (409 while another is open) */
+        post: operations["postMembershipDrives"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/drives/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close the open Membership Drive */
+        post: operations["postMembershipDrivesByIdClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether a Membership Drive is open, and the form's option lists */
+        get: operations["getMembershipStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/people": {
         parameters: {
             query?: never;
@@ -721,7 +773,7 @@ export interface components {
          * @description A permission declared by a module.
          * @enum {string}
          */
-        Permission: "blog.review" | "blog.write" | "events.checkin" | "events.manage" | "media.upload" | "people.manage" | "profile.edit_own" | "roles.manage" | "site.publish" | "sponsors.manage" | "talks.manage";
+        Permission: "blog.review" | "blog.write" | "events.checkin" | "events.manage" | "media.upload" | "members.review" | "people.manage" | "profile.edit_own" | "roles.manage" | "site.publish" | "sponsors.manage" | "talks.manage";
         "access.Account": {
             avatarUrl: string | null;
             email: string;
@@ -754,7 +806,7 @@ export interface components {
             roles: components["schemas"]["access.Role"][];
         };
         /** @enum {string} */
-        "access.Role": "admin" | "blog_editor" | "event_manager" | "people_manager" | "sponsor_manager" | "talks_manager" | "checkin_volunteer";
+        "access.Role": "admin" | "blog_editor" | "event_manager" | "people_manager" | "sponsor_manager" | "talks_manager" | "checkin_volunteer" | "membership_reviewer";
         "access.RoleInfo": {
             allPermissions: boolean;
             name: components["schemas"]["access.Role"];
@@ -1010,6 +1062,21 @@ export interface components {
         };
         /** @enum {string} */
         "media.PurposeName": "avatar" | "cv" | "event" | "file" | "logo" | "post" | "talk";
+        "membership.Drive": {
+            /** Format: date-time */
+            closedAt: string | null;
+            id: string;
+            label: string;
+            /** Format: date-time */
+            openedAt: string;
+        };
+        "membership.OpenDriveIn": {
+            label: string;
+        };
+        "membership.Status": {
+            label: string | null;
+            open: boolean;
+        };
         "people.Achievement": {
             date: string | null;
             detail: string;
@@ -1958,6 +2025,105 @@ export interface operations {
             400: components["responses"]["Error"];
             401: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getMembershipDrives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Drive"][];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    postMembershipDrives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["membership.OpenDriveIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Drive"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    postMembershipDrivesByIdClose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Drive"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getMembershipStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Status"];
+                };
+            };
             default: components["responses"]["Error"];
         };
     };

@@ -53,6 +53,7 @@
           "events.checkin",
           "events.manage",
           "media.upload",
+          "members.review",
           "people.manage",
           "profile.edit_own",
           "roles.manage",
@@ -207,7 +208,8 @@
           "people_manager",
           "sponsor_manager",
           "talks_manager",
-          "checkin_volunteer"
+          "checkin_volunteer",
+          "membership_reviewer"
         ],
         "type": "string"
       },
@@ -1272,6 +1274,63 @@
           "talk"
         ],
         "type": "string"
+      },
+      "membership.Drive": {
+        "properties": {
+          "closedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "openedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "openedAt",
+          "closedAt"
+        ],
+        "type": "object"
+      },
+      "membership.OpenDriveIn": {
+        "properties": {
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "type": "object"
+      },
+      "membership.Status": {
+        "properties": {
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "open": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "open",
+          "label"
+        ],
+        "type": "object"
       },
       "people.Achievement": {
         "properties": {
@@ -3754,6 +3813,169 @@
           "media"
         ],
         "x-ekman-access": "signed_in"
+      }
+    },
+    "/api/v1/membership/drives": {
+      "get": {
+        "operationId": "getMembershipDrives",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/membership.Drive"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Every Membership Drive, newest first",
+        "tags": [
+          "membership"
+        ],
+        "x-ekman-access": "members.review"
+      },
+      "post": {
+        "operationId": "postMembershipDrives",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/membership.OpenDriveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/membership.Drive"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Open a Membership Drive (409 while another is open)",
+        "tags": [
+          "membership"
+        ],
+        "x-ekman-access": "members.review"
+      }
+    },
+    "/api/v1/membership/drives/{id}/close": {
+      "post": {
+        "operationId": "postMembershipDrivesByIdClose",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/membership.Drive"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Close the open Membership Drive",
+        "tags": [
+          "membership"
+        ],
+        "x-ekman-access": "members.review"
+      }
+    },
+    "/api/v1/membership/status": {
+      "get": {
+        "operationId": "getMembershipStatus",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/membership.Status"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Whether a Membership Drive is open, and the form's option lists",
+        "tags": [
+          "membership"
+        ],
+        "x-ekman-access": "public"
       }
     },
     "/api/v1/people": {

@@ -20,6 +20,7 @@ import (
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/blog"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/events"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/media"
+	"github.com/BinarySUST/binarysust-web/apps/api/internal/membership"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/people"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/site"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/sponsors"
@@ -36,6 +37,7 @@ var Roles = []rbac.Role{
 	{Name: "sponsor_manager", Title: "Sponsor manager", Permissions: []rbac.Permission{sponsors.Manage, media.Upload}},
 	{Name: "talks_manager", Title: "Talks manager", Permissions: []rbac.Permission{talks.Manage, media.Upload}},
 	{Name: "checkin_volunteer", Title: "Check-in volunteer", Permissions: []rbac.Permission{events.CheckIn}},
+	{Name: "membership_reviewer", Title: "Membership reviewer", Permissions: []rbac.Permission{membership.Review}},
 }
 
 // OpenAPI is the API's OpenAPI document: ekman's, with enums filled in (internal/apidoc).
@@ -57,15 +59,16 @@ type Deps struct {
 
 // Services holds one instance of every module service.
 type Services struct {
-	Access   *access.Service
-	People   *people.Service
-	Events   *events.Service
-	Blog     *blog.Service
-	Talks    *talks.Service
-	Sponsors *sponsors.Service
-	Media    *media.Service
-	Site     *site.Service
-	Sources  site.Sources
+	Access     *access.Service
+	People     *people.Service
+	Events     *events.Service
+	Blog       *blog.Service
+	Talks      *talks.Service
+	Sponsors   *sponsors.Service
+	Membership *membership.Service
+	Media      *media.Service
+	Site       *site.Service
+	Sources    site.Sources
 }
 
 // New builds every service over d.
@@ -76,6 +79,7 @@ func New(d *db.DB, deps Deps) *Services {
 	s.Blog = blog.New(d, s.Access)
 	s.Talks = talks.New(d, s.People)
 	s.Sponsors = sponsors.New(d)
+	s.Membership = membership.New(d)
 	s.Media = media.New(deps.Bucket)
 	s.Sources = site.Sources{DB: d, Access: s.Access, People: s.People, Events: s.Events,
 		Blog: s.Blog, Talks: s.Talks, Sponsors: s.Sponsors}
@@ -98,6 +102,7 @@ func (s *Services) Modules() []ekman.Module {
 		s.Blog.Module(),
 		s.Talks.Module(),
 		s.Sponsors.Module(),
+		s.Membership.Module(),
 		s.Media.Module(),
 		s.Site.Module(),
 	}

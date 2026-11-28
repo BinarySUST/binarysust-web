@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"github.com/sakib412/ekman"
+
+	"github.com/BinarySUST/binarysust-web/apps/api/internal/pg"
 )
 
 // ApplicationIn is what an Applicant sends from the public /join form.
@@ -157,6 +159,11 @@ func (s *Service) apply(ctx context.Context, _ ekman.Caller, in *ApplicationIn) 
 		textArray(in.Interests), in.OtherInterest, textArray(in.Skills), in.Comments, in.OrganisingHelp).Scan(&label)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Receipt{}, ekman.Conflict("drive_closed", "membership applications are closed right now")
+	}
+	if pg.Unique(err) {
+		// One message for both indexes, and never a word about existing Persons.
+		return Receipt{}, ekman.Conflict("already_applied",
+			"you have already applied in this Membership Drive with this email or registration number")
 	}
 	if err != nil {
 		return Receipt{}, err

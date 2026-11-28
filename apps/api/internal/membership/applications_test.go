@@ -1,6 +1,7 @@
 package membership_test
 
 import (
+	"regexp"
 	"testing"
 	"time"
 
@@ -114,6 +115,70 @@ func TestApplicationValidation(t *testing.T) {
 		if st, code := apply(a, with(change)); st != 201 {
 			t.Errorf("%s: %d %s", name, st, code)
 		}
+	}
+}
+
+func TestDuplicateRule(t *testing.T) {
+	a := testapp.New(t)
+	d := openDrive(t, a, "2026-27 intake")
+	if st, _ := apply(a, valid()); st != 201 {
+		t.Fatalf("first: %d", st)
+	}
+	// The same email (in any case) or the same registration number (however it is written).
+	for name, change := range map[string]map[string]any{
+		"same email":        {"email": "Nusrat@Example.com", "registrationNo": "1111"},
+		"same registration": {"email": "other@example.com", "registrationNo": "2025-331 042"},
+	} {
+		if st, code := apply(a, with(change)); st != 409 || code != "already_applied" {
+			t.Errorf("%s while pending: %d %s", name, st, code)
+		}
+	}
+
+	setStatus := func(email, status string) {
+		t.Helper()
+		a.Exec(t, `UPDATE membership_applications SET status = $2, decided_at = now() WHERE email = $1 AND status = 'pending'`, email, status)
+	}
+	setStatus("nusrat@example.com", "approved")
+	if st, code := apply(a, valid()); st != 409 || code != "already_applied" {
+		t.Errorf("while approved: %d %s", st, code)
+	}
+
+	// A rejected application doesn't count: the real student can apply after a prank is rejected.
+	a.Exec(t, `UPDATE membership_applications SET status = 'rejected' WHERE email = 'nusrat@example.com'`)
+	if st, code := apply(a, valid()); st != 201 {
+		t.Errorf("after rejection: %d %s", st, code)
+	}
+
+	// The same student can apply again in a later drive.
+	setStatus("nusrat@example.com", "approved")
+	closeDrive(t, a, d)
+	openDrive(t, a, "2027-28 intake")
+	if st, code := apply(a, valid()); st != 201 {
+		t.Errorf("later drive: %d %s", st, code)
+	}
+}
+
+// The duplicate response must not reveal whether the email belongs to a Person.
+func TestDuplicateResponseHidesPersons(t *testing.T) {
+	a := testapp.New(t)
+	openDrive(t, a, "2026-27 intake")
+	a.Exec(t, `INSERT INTO persons (handle, name, email) VALUES ('known', 'Known', 'known@example.com')`)
+	send := func(email, regNo string) (int, string) {
+		r := a.Anonymous().Do("POST", "/api/v1/membership/applications", with(map[string]any{"email": email, "registrationNo": regNo}))
+		return r.Status(), string(r.Body())
+	}
+	strip := func(body string) string { // the request id differs per request
+		return regexp.MustCompile(`"requestId":"[^"]*"`).ReplaceAllString(body, "")
+	}
+	for regNo, email := range map[string]string{"1001": "known@example.com", "1002": "stranger@example.com"} {
+		if st, _ := send(email, regNo); st != 201 {
+			t.Fatalf("first %s: %d", email, st)
+		}
+	}
+	stKnown, known := send("known@example.com", "9001")
+	stStranger, stranger := send("stranger@example.com", "9002")
+	if stKnown != 409 || stKnown != stStranger || strip(known) != strip(stranger) {
+		t.Fatalf("responses differ:\n%d %s\n%d %s", stKnown, known, stStranger, stranger)
 	}
 }
 

@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react";
 import { Icon } from "~/components/Icon";
 import { ConfirmDialog, Empty, ErrorBox, Field, Loading } from "~/dashboard/ui";
 import { Button, buttonVariants } from "@binarysust/ui/components/button";
+import { APPLICATION_STATUSES } from "@binarysust/api-client";
 import { NativeSelect } from "@binarysust/ui/components/native-select";
 import { Textarea } from "@binarysust/ui/components/textarea";
 import {
@@ -14,7 +15,7 @@ import {
   useApproveApplications,
   useRejectApplication,
 } from "../queries";
-import { APPLICATION_STATUSES, type Filters, approvalSummary, csvHref, listQuery, noFilters, pendingIds, toggled } from "../review";
+import { type Filters, approvalSummary, csvHref, listQuery, noFilters, pendingIds, toggled } from "../review";
 import { useMembershipStatus } from "../status";
 import { ApplicationDetails, ApplicationsTable, BulkApproveBar, type Options } from "./ApplicationViews";
 

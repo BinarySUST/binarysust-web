@@ -1,9 +1,9 @@
 // Reviewing Membership Applications: the list's filters, the CSV link and the known-email hint. Pure, so the
 // dashboard views and their tests share them.
-import { API_BASE, type Schemas } from "@binarysust/api-client";
+import { API_BASE, type ApplicationStatus, type Schemas } from "@binarysust/api-client";
 
 export type Application = Schemas["membership.Application"];
-export type ApplicationStatus = Schemas["membership.ApplicationStatus"];
+export type { ApplicationStatus };
 export type KnownPerson = Schemas["membership.KnownPerson"];
 export type ApprovalResult = Schemas["membership.ApprovalResult"];
 export type ListQuery = {
@@ -13,8 +13,6 @@ export type ListQuery = {
   interest?: Schemas["membership.Interest"];
   organisingHelp?: boolean;
 };
-
-export const APPLICATION_STATUSES: ApplicationStatus[] = ["pending", "approved", "rejected"];
 
 /** The review table's filters. Empty strings and false mean "any". */
 export type Filters = { status: ApplicationStatus | ""; department: string; interest: string; organisingHelp: boolean };

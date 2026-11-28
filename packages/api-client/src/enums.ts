@@ -20,6 +20,7 @@ export type PostAction = S["blog.Action"];
 export type SponsorTier = S["sponsors.Tier"];
 export type RoleName = S["access.Role"];
 export type MediaPurpose = S["media.PurposeName"];
+export type ApplicationStatus = S["membership.ApplicationStatus"];
 
 type Missing<T, A extends readonly unknown[]> = Exclude<T, A[number]>;
 /** `exhaustive<T>()([...])` accepts the list only if it names every member of T. */
@@ -38,6 +39,7 @@ export const EVENT_KINDS = exhaustive<EventKind>()(["workshop", "contest", "hack
 export const EVENT_STATUSES = exhaustive<EventStatus>()(["draft", "published", "cancelled"]);
 export const POST_STATES = exhaustive<PostState>()(["draft", "in_review", "published", "unpublished"]);
 export const SPONSOR_TIERS = exhaustive<SponsorTier>()(["platinum", "gold", "silver", "partner"]);
+export const APPLICATION_STATUSES = exhaustive<ApplicationStatus>()(["pending", "approved", "rejected"]);
 
 export const GROUP_LABEL: Record<PositionGroup, string> = {
   patron: "Patron",

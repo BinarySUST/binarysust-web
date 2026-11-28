@@ -67,8 +67,9 @@ type ApproveManyIn struct {
 	IDs []string `json:"ids"`
 }
 
-// maxBulk caps one bulk approval.
-const maxBulk = 500
+// maxBulk caps one bulk approval so its welcome emails stay under Resend's free daily cap (about
+// 100), with room for the day's other mail. The dashboard's MAX_BULK_APPROVAL mirrors it.
+const maxBulk = 90
 
 // Validate implements ekman.Validator.
 func (in *ApproveManyIn) Validate(v *ekman.Validation) {

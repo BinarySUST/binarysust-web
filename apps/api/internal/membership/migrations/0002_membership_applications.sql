@@ -8,7 +8,7 @@ CREATE TABLE membership_applications (
   email            text NOT NULL CHECK (email <> '' AND email = lower(email)),
   phone            text NOT NULL CHECK (phone <> ''),
   whatsapp         text,
-  registration_no  text NOT NULL CHECK (registration_no <> ''),       -- normalised: digits and capitals only
+  registration_no  text NOT NULL CHECK (registration_no <> ''),       -- normalised: the 10 or 12 digits of a SUST registration number
   department       text NOT NULL,
   session_year     int  NOT NULL CHECK (session_year BETWEEN 1990 AND 2100), -- 2026 is the 2026-27 session
   blood_group      text NOT NULL CHECK (blood_group IN ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')),

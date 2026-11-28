@@ -202,6 +202,7 @@ export function allPaths(s: Snapshot): string[] {
     "/talks",
     "/sponsors",
     "/privacy",
+    "/join", // live: the page asks the API whether a Membership Drive is open
     ...s.terms.filter((t) => s.committees.some((c) => c.term === t.slug)).map((t) => `/committee/${t.slug}`),
     ...s.people.map((p) => `/people/${p.handle}`),
     ...s.events.map((e) => `/events/${e.slug}`),

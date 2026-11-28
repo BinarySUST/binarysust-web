@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdvisorsRouteImport } from './routes/advisors'
 import { Route as AlumniRouteImport } from './routes/alumni'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SponsorsRouteImport } from './routes/sponsors'
@@ -59,6 +60,11 @@ const AlumniRoute = AlumniRouteImport.update({
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/advisors': typeof AdvisorsRoute
   '/alumni': typeof AlumniRoute
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/sponsors': typeof SponsorsRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/advisors': typeof AdvisorsRoute
   '/alumni': typeof AlumniRoute
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/sponsors': typeof SponsorsRoute
@@ -190,6 +198,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/advisors': typeof AdvisorsRoute
   '/alumni': typeof AlumniRoute
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/sponsors': typeof SponsorsRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/advisors'
     | '/alumni'
+    | '/join'
     | '/login'
     | '/privacy'
     | '/sponsors'
@@ -237,6 +247,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/advisors'
     | '/alumni'
+    | '/join'
     | '/login'
     | '/privacy'
     | '/sponsors'
@@ -260,6 +271,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/advisors'
     | '/alumni'
+    | '/join'
     | '/login'
     | '/privacy'
     | '/sponsors'
@@ -284,6 +296,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdvisorsRoute: typeof AdvisorsRoute
   AlumniRoute: typeof AlumniRoute
+  JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
   SponsorsRoute: typeof SponsorsRoute
@@ -341,6 +354,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -472,6 +492,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdvisorsRoute: AdvisorsRoute,
   AlumniRoute: AlumniRoute,
+  JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
   SponsorsRoute: SponsorsRoute,

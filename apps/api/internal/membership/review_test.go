@@ -1,0 +1,94 @@
+package membership_test
+
+import (
+	"testing"
+
+	"github.com/BinarySUST/binarysust-web/apps/api/internal/membership"
+	"github.com/BinarySUST/binarysust-web/apps/api/internal/testapp"
+)
+
+// student is a valid application for a distinct student n.
+func student(n int, changes map[string]any) map[string]any {
+	in := with(map[string]any{
+		"fullName":       "Student " + string(rune('A'+n)),
+		"email":          "student" + string(rune('a'+n)) + "@example.com",
+		"registrationNo": "2025331" + string(rune('0'+n)) + "00",
+	})
+	for k, v := range changes {
+		in[k] = v
+	}
+	return in
+}
+
+func mustApply(t *testing.T, a *testapp.App, in map[string]any) {
+	t.Helper()
+	if st, code := apply(a, in); st != 201 {
+		t.Fatalf("apply %v: %d %s", in["email"], st, code)
+	}
+}
+
+func list(t *testing.T, a *testapp.App, query string) []membership.Application {
+	t.Helper()
+	r := a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications?"+query, nil)
+	if r.Status() != 200 {
+		t.Fatalf("list %s: %d %s", query, r.Status(), r.Body())
+	}
+	var out []membership.Application
+	r.JSON(&out)
+	return out
+}
+
+func emails(apps []membership.Application) []string {
+	out := []string{}
+	for _, x := range apps {
+		out = append(out, x.Email)
+	}
+	return out
+}
+
+func TestReviewListShowsADrivesApplications(t *testing.T) {
+	a := testapp.New(t)
+	old := openDrive(t, a, "2025-26 intake")
+	mustApply(t, a, student(0, nil))
+	closeDrive(t, a, old)
+	d := openDrive(t, a, "2026-27 intake")
+	mustApply(t, a, student(1, map[string]any{"whatsapp": "01812 345678", "otherInterest": "Robotics"}))
+	mustApply(t, a, student(2, nil))
+
+	got := list(t, a, "drive="+d.ID)
+	if len(got) != 2 || got[0].Email != "studentb@example.com" || got[1].Email != "studentc@example.com" {
+		t.Fatalf("drive list: %v", emails(got))
+	}
+	x := got[0]
+	if x.ID == "" || x.DriveID != d.ID || x.FullName != "Student B" || x.Phone != "+8801712345678" ||
+		x.WhatsApp == nil || *x.WhatsApp != "01812345678" || x.RegistrationNo != "2025331100" ||
+		x.Department != "CSE" || x.BloodGroup != "O+" || len(x.Interests) != 2 || x.OtherInterest != "Robotics" ||
+		len(x.Skills) != 2 || x.Comments != "Looking forward to it." || !x.OrganisingHelp ||
+		x.Status != membership.Pending || x.RejectionReason != nil || x.DecidedAt != nil || x.CreatedAt.IsZero() {
+		t.Fatalf("application fields: %+v", x)
+	}
+	if got := list(t, a, "drive="+old.ID); len(got) != 1 || got[0].Email != "studenta@example.com" {
+		t.Fatalf("old drive: %v", emails(got))
+	}
+	if r := a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications", nil); r.Status() != 422 {
+		t.Fatalf("no drive: %d %s", r.Status(), r.Body())
+	}
+}
+
+func TestReviewNeedsThePermission(t *testing.T) {
+	a := testapp.New(t)
+	d := openDrive(t, a, "2026-27 intake")
+	mustApply(t, a, student(0, nil))
+	_ = list(t, a, "drive="+d.ID)[0].ID
+	committee := a.As(a.Account(t, "committee@example.com"), "people.manage", "events.manage")
+	for _, c := range []struct{ method, path string }{
+		{"GET", "/api/v1/membership/applications?drive=" + d.ID},
+	} {
+		if r := a.Anonymous().Do(c.method, c.path, map[string]string{}); r.Status() != 401 {
+			t.Errorf("anonymous %s %s: %d", c.method, c.path, r.Status())
+		}
+		if r := committee.Do(c.method, c.path, map[string]string{}); r.Status() != 403 {
+			t.Errorf("committee %s %s: %d", c.method, c.path, r.Status())
+		}
+	}
+}

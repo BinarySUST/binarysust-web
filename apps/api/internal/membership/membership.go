@@ -59,6 +59,10 @@ func (s *Service) Module() ekman.Module {
 				republish.Skip(), ekman.Summary("Open a Membership Drive (409 while another is open)"))
 			ekman.Handle(r, "POST /membership/drives/{id}/close", ekman.Requires(Review), s.closeDrive,
 				ekman.Status(http.StatusOK), republish.Skip(), ekman.Summary("Close the open Membership Drive"))
+
+			// Review. Applications hold private contact details: reviewers only, never cached.
+			ekman.Handle(r, "GET /membership/applications", ekman.Requires(Review), s.listApplications,
+				ekman.Use(noStore), ekman.Summary("A drive's Membership Applications, oldest first, with filters"))
 		},
 	}
 }

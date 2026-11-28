@@ -46,6 +46,7 @@ type Application struct {
 	RejectionReason *string           `json:"rejectionReason"`
 	DecidedAt       *time.Time        `json:"decidedAt"`
 	DecidedBy       *string           `json:"decidedBy"` // the deciding account's name, or its email
+	PersonID        *string           `json:"personId"`  // the Person an approval made or updated
 	CreatedAt       time.Time         `json:"createdAt"`
 	// KnownPerson is the existing Person with this email, or null: approval updates that Person
 	// instead of creating one. Computed when read; reviewers only.
@@ -63,14 +64,14 @@ type KnownPerson struct {
 
 const applicationCols = `a.id, a.drive_id, a.full_name, a.email, a.phone, a.whatsapp, a.registration_no, a.department,
 	a.session_year, a.blood_group, a.interests, a.other_interest, a.skills, a.comments, a.organising_help,
-	a.status, a.rejection_reason, a.decided_at, coalesce(nullif(dec.name, ''), dec.email), a.created_at`
+	a.status, a.rejection_reason, a.decided_at, coalesce(nullif(dec.name, ''), dec.email), a.person_id, a.created_at`
 
 func scanApplication(sc interface{ Scan(...any) error }) (Application, error) {
 	var x Application
 	var interests, skills []string
 	err := sc.Scan(&x.ID, &x.DriveID, &x.FullName, &x.Email, &x.Phone, &x.WhatsApp, &x.RegistrationNo, &x.Department,
 		&x.Session, &x.BloodGroup, pg.Array(&interests), &x.OtherInterest, pg.Array(&skills), &x.Comments, &x.OrganisingHelp,
-		&x.Status, &x.RejectionReason, &x.DecidedAt, &x.DecidedBy, &x.CreatedAt)
+		&x.Status, &x.RejectionReason, &x.DecidedAt, &x.DecidedBy, &x.PersonID, &x.CreatedAt)
 	if err != nil {
 		return x, err
 	}

@@ -77,6 +77,13 @@ func (s *Service) Module() ekman.Module {
 				ekman.Use(noStore), ekman.Summary("One Membership Application"))
 			r.Raw("GET /membership/applications.csv", ekman.Requires(Review), http.HandlerFunc(s.exportCSV),
 				ekman.Summary("A drive's Membership Applications as CSV, with the list's filters"))
+			// Approval can change a listed Person (status, name), so it republishes like other writes.
+			ekman.Handle(r, "POST /membership/applications/{id}/approve", ekman.Requires(Review), s.approve,
+				ekman.Status(http.StatusOK),
+				ekman.Summary("Approve a pending Membership Application: make the Applicant a Member and email them (409 once decided)"))
+			ekman.Handle(r, "POST /membership/applications/approve", ekman.Requires(Review), s.approveMany,
+				ekman.Status(http.StatusOK),
+				ekman.Summary("Approve many Membership Applications, each on its own, with a result per id"))
 			ekman.Handle(r, "POST /membership/applications/{id}/reject", ekman.Requires(Review), s.reject,
 				ekman.Status(http.StatusOK), republish.Skip(),
 				ekman.Summary("Reject a pending Membership Application and email the Applicant (409 once decided)"))

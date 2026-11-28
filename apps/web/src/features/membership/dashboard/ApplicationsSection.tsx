@@ -1,5 +1,5 @@
-// Dashboard "Applications" (members.review): open and close Membership Drives. Opening or closing takes effect on
-// /join right away; nothing is republished. The applications list and review are added on top of this section.
+// Dashboard "Applications" (members.review): open and close Membership Drives, then review a drive's applications
+// (ApplicationsReview). Opening or closing takes effect on /join right away; nothing is republished.
 import { type FormEvent, useState } from "react";
 import type { SectionProps } from "~/dashboard/sections";
 import { ConfirmDialog, Empty, ErrorBox, Field, Loading, SectionHead, Table, fieldErrors, td } from "~/dashboard/ui";
@@ -7,6 +7,7 @@ import { formatFull, formatTime } from "~/lib/format";
 import { Button } from "@binarysust/ui/components/button";
 import { Input } from "@binarysust/ui/components/input";
 import { type Drive, useCloseDrive, useDrives, useOpenDrive } from "../queries";
+import { ApplicationsReview } from "./ApplicationsReview";
 
 export function ApplicationsSection(_: SectionProps) {
   const q = useDrives();
@@ -21,6 +22,7 @@ export function ApplicationsSection(_: SectionProps) {
       ) : (
         <div className="space-y-10">
           {open ? <OpenDrive drive={open} /> : <StartDrive />}
+          <ApplicationsReview drives={q.data} />
           <DriveHistory drives={q.data} />
         </div>
       )}

@@ -11,7 +11,7 @@ personal one, so the next committee inherits it. Use the same account for every 
 | Media                      | GitHub repo `BinarySUST/binarysust-media` + its own Pages project |                                     |
 | Builds                     | GitHub Actions                                                    | unlimited on public repos           |
 | Sign-in                    | Google OAuth                                                      | no billing account needed           |
-| Mail (optional)            | Brevo                                                             | 300 emails/day                      |
+| Mail (optional)            | Resend, from `mail.binarysust.org`                                | about 100 emails/day                |
 
 ## 0. Terraform (Cloudflare, Supabase, GitHub secrets)
 
@@ -115,8 +115,14 @@ hostname directly: the site's `/api/*` Pages Function proxies to it, so members 
    - Optional, each turns on a feature: `PUBLIC_URL`, `EKMAN_SECRET` (`openssl rand -base64 48`),
      `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (Google sign-in), the `GITHUB_MEDIA_*` trio (uploads),
      `GITHUB_REPOSITORY`/`GITHUB_DISPATCH_TOKEN` (auto-republish, step 5), the `SNAPSHOT_KV_*` pair with
-     `CLOUDFLARE_ACCOUNT_ID` (the snapshot the site is built from, step 5), `BREVO_API_KEY` (mail). Uncomment them
+     `CLOUDFLARE_ACCOUNT_ID` (the snapshot the site is built from, step 5), and `RESEND_API_KEY` with
+     `MAIL_FROM=noreply@mail.binarysust.org` and `MAIL_REPLY_TO=binary.sust@gmail.com` (mail). Uncomment them
      as you get the values, then `sudo systemctl restart binarysust-api`.
+
+   Mail goes through Resend (`apps/api/docs/adr/0001-mail-through-resend.md`). The sending domain
+   `mail.binarysust.org` is verified in Resend (its DNS records are on Cloudflare), so `MAIL_FROM` must be on it. Create
+   a **Sending access** API key for that domain in Resend → API keys. The free plan sends about 100 emails a day.
+
 3. **Cloudflare Tunnel**: Terraform (step 0) creates tunnel `binarysust-vps`, routes `api.binarysust.org` to
    `localhost:8081` and adds the DNS record. Install the connector on the VPS once, with the token from
    `terraform output -raw tunnel_token`:

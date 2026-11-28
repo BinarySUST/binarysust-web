@@ -45,6 +45,24 @@ export function useRejectApplication() {
   });
 }
 
+/** Approve one pending application: the Applicant becomes a Member and gets an email. 409 once decided. */
+export function useApproveApplication() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => unwrap(await api.POST("/api/v1/membership/applications/{id}/approve", { params: { path: { id } } })),
+    onSettled: () => invalidate(qc, membershipKeys.applications, ["people"]),
+  });
+}
+
+/** Approve many applications, each on its own; the result per id says approved, already decided or not found. */
+export function useApproveApplications() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (ids: string[]) => unwrap(await api.POST("/api/v1/membership/applications/approve", { body: { ids } })),
+    onSettled: () => invalidate(qc, membershipKeys.applications, ["people"]),
+  });
+}
+
 export function useDrives() {
   return useQuery({ queryKey: membershipKeys.drives, queryFn: async () => unwrap(await api.GET("/api/v1/membership/drives")) });
 }

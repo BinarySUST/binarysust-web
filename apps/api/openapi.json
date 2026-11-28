@@ -1337,6 +1337,12 @@
           "otherInterest": {
             "type": "string"
           },
+          "personId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "phone": {
             "type": "string"
           },
@@ -1389,6 +1395,7 @@
           "rejectionReason",
           "decidedAt",
           "decidedBy",
+          "personId",
           "createdAt",
           "knownPerson"
         ],
@@ -1466,6 +1473,54 @@
           "rejected"
         ],
         "type": "string"
+      },
+      "membership.ApprovalOutcome": {
+        "enum": [
+          "approved",
+          "already_decided",
+          "not_found"
+        ],
+        "type": "string"
+      },
+      "membership.ApprovalResult": {
+        "properties": {
+          "application": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/membership.Application"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/membership.ApprovalOutcome"
+          }
+        },
+        "required": [
+          "id",
+          "outcome",
+          "application"
+        ],
+        "type": "object"
+      },
+      "membership.ApproveManyIn": {
+        "properties": {
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "type": "object"
       },
       "membership.BloodGroup": {
         "enum": [
@@ -4471,6 +4526,61 @@
         "x-ekman-access": "members.review"
       }
     },
+    "/api/v1/membership/applications/approve": {
+      "post": {
+        "operationId": "postMembershipApplicationsApprove",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/membership.ApproveManyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/membership.ApprovalResult"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Approve many Membership Applications, each on its own, with a result per id",
+        "tags": [
+          "membership"
+        ],
+        "x-ekman-access": "members.review"
+      }
+    },
     "/api/v1/membership/applications/{id}": {
       "get": {
         "operationId": "getMembershipApplicationsById",
@@ -4514,6 +4624,55 @@
           }
         ],
         "summary": "One Membership Application",
+        "tags": [
+          "membership"
+        ],
+        "x-ekman-access": "members.review"
+      }
+    },
+    "/api/v1/membership/applications/{id}/approve": {
+      "post": {
+        "operationId": "postMembershipApplicationsByIdApprove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/membership.Application"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Approve a pending Membership Application: make the Applicant a Member and email them (409 once decided)",
         "tags": [
           "membership"
         ],

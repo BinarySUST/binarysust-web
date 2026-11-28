@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { applications, status } from "../fixtures";
-import { ApplicationDetails, ApplicationsTable } from "./ApplicationViews";
+import { ApplicationDetails, ApplicationsTable, BulkApproveBar } from "./ApplicationViews";
 
 const clean = (html: string) => html.replace(/<!-- -->/g, "").replace(/&#x27;/g, "'");
 const options = status.open.options;
@@ -75,5 +75,46 @@ describe("detail panel", () => {
     expect(html).toContain("Rejected");
     expect(html).toContain("Not a SUST student");
     expect(html).toContain("Reviewer");
+  });
+});
+
+describe("bulk approve", () => {
+  it("puts a checkbox only on the rows the review passes a select cell for", () => {
+    const html = clean(
+      renderToString(
+        <ApplicationsTable
+          applications={[applications.pending, applications.rejected]}
+          options={options}
+          onOpen={() => {}}
+          selectHead="Select"
+          select={(a) => (a.status === "pending" ? <input type="checkbox" aria-label={`Select ${a.fullName}`} /> : null)}
+        />,
+      ),
+    );
+    expect(html).toContain("Select Nusrat Jahan");
+    expect(html).not.toContain("Select Prank Name");
+  });
+
+  it("shows how many are selected and offers to approve them", () => {
+    const html = clean(renderToString(<BulkApproveBar count={3} onApprove={() => {}} onClear={() => {}} />));
+    expect(html).toContain("3 selected");
+    expect(html).toContain("Approve 3");
+  });
+
+  it("stays out of the way with nothing selected, but still shows the last result", () => {
+    expect(renderToString(<BulkApproveBar count={0} onApprove={() => {}} onClear={() => {}} />)).toBe("");
+    const html = clean(
+      renderToString(<BulkApproveBar count={0} onApprove={() => {}} onClear={() => {}} summary="Approved 2 applications." />),
+    );
+    expect(html).toContain("Approved 2 applications.");
+    expect(html).not.toContain("Approve 0");
+  });
+});
+
+describe("approved application", () => {
+  it("shows the decision and the Person it made", () => {
+    const html = clean(renderToString(<ApplicationDetails application={applications.approved} options={options} />));
+    expect(html).toContain("Approved");
+    expect(html).toContain("@tanvir-ahmed");
   });
 });

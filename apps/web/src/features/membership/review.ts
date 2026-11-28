@@ -5,6 +5,7 @@ import { API_BASE, type Schemas } from "@binarysust/api-client";
 export type Application = Schemas["membership.Application"];
 export type ApplicationStatus = Schemas["membership.ApplicationStatus"];
 export type KnownPerson = Schemas["membership.KnownPerson"];
+export type ApprovalResult = Schemas["membership.ApprovalResult"];
 export type ListQuery = {
   drive: string;
   status?: ApplicationStatus;
@@ -55,3 +56,31 @@ export function knownHint(k: KnownPerson | null): string | null {
 
 /** 2025 is the "2025-26" session. */
 export const sessionLabel = (year: number) => `${year}-${String((year + 1) % 100).padStart(2, "0")}`;
+
+/** The ids a bulk approval can take: decisions are final, so only pending applications. */
+export const pendingIds = (apps: Application[]) => apps.filter((a) => a.status === "pending").map((a) => a.id);
+
+/** A new selection with id added, or removed if it was there. */
+export function toggled(selected: ReadonlySet<string>, id: string): Set<string> {
+  const next = new Set(selected);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+}
+
+const were = (n: number) => (n === 1 ? "was" : "were");
+
+/** "Approved 2 applications. 1 was already decided. 1 was not found." for a bulk approval's results. */
+export function approvalSummary(results: ApprovalResult[]): string {
+  const n = (o: ApprovalResult["outcome"]) => results.filter((r) => r.outcome === o).length;
+  const approved = n("approved");
+  const decided = n("already_decided");
+  const missing = n("not_found");
+  return [
+    `Approved ${approved} ${approved === 1 ? "application" : "applications"}.`,
+    decided ? `${decided} ${were(decided)} already decided.` : "",
+    missing ? `${missing} ${were(missing)} not found.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}

@@ -45,6 +45,7 @@ const base: Application = {
   rejectionReason: null,
   decidedAt: null,
   decidedBy: null,
+  personId: null,
   createdAt: "2026-11-20T04:30:00Z",
   knownPerson: null,
 };
@@ -71,5 +72,16 @@ export const applications = {
     rejectionReason: "Not a SUST student",
     decidedAt: "2026-11-21T05:00:00Z",
     decidedBy: "Reviewer",
+  },
+  approved: {
+    ...base,
+    id: "a4",
+    fullName: "Tanvir Ahmed",
+    email: "tanvir@example.com",
+    status: "approved",
+    decidedAt: "2026-11-22T06:00:00Z",
+    decidedBy: "Reviewer",
+    personId: "p4",
+    knownPerson: { id: "p4", handle: "tanvir-ahmed", name: "Tanvir Ahmed", status: "member", memberSince: "2026-11-22" },
   },
 } satisfies Record<string, Application>;

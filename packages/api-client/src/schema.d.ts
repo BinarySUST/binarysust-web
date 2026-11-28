@@ -326,6 +326,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/membership/applications/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve many Membership Applications, each on its own, with a result per id */
+        post: operations["postMembershipApplicationsApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/membership/applications/{id}": {
         parameters: {
             query?: never;
@@ -337,6 +354,23 @@ export interface paths {
         get: operations["getMembershipApplicationsById"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/applications/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a pending Membership Application: make the Applicant a Member and email them (409 once decided) */
+        post: operations["postMembershipApplicationsByIdApprove"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1148,6 +1182,7 @@ export interface components {
             knownPerson: components["schemas"]["membership.KnownPerson"] | null;
             organisingHelp: boolean;
             otherInterest: string;
+            personId: string | null;
             phone: string;
             registrationNo: string;
             rejectionReason: string | null;
@@ -1175,6 +1210,16 @@ export interface components {
         };
         /** @enum {string} */
         "membership.ApplicationStatus": "pending" | "approved" | "rejected";
+        /** @enum {string} */
+        "membership.ApprovalOutcome": "approved" | "already_decided" | "not_found";
+        "membership.ApprovalResult": {
+            application: components["schemas"]["membership.Application"] | null;
+            id: string;
+            outcome: components["schemas"]["membership.ApprovalOutcome"];
+        };
+        "membership.ApproveManyIn": {
+            ids: string[];
+        };
         /** @enum {string} */
         "membership.BloodGroup": "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
         /** @enum {string} */
@@ -2273,7 +2318,62 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    postMembershipApplicationsApprove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["membership.ApproveManyIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.ApprovalResult"][];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
     getMembershipApplicationsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Application"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    postMembershipApplicationsByIdApprove: {
         parameters: {
             query?: never;
             header?: never;

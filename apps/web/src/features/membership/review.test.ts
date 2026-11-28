@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { csvHref, knownHint, listQuery, sessionLabel } from "./review";
+import { applications } from "./fixtures";
+import { approvalSummary, csvHref, knownHint, listQuery, pendingIds, sessionLabel, toggled } from "./review";
 
 describe("review list query", () => {
   it("sends only the filters that are set", () => {
@@ -43,5 +44,36 @@ describe("sessionLabel", () => {
   it("writes a start year as a session", () => {
     expect(sessionLabel(2025)).toBe("2025-26");
     expect(sessionLabel(2099)).toBe("2099-00");
+  });
+});
+
+describe("bulk approval", () => {
+  it("selects only pending applications", () => {
+    expect(pendingIds([applications.pending, applications.rejected, applications.member, applications.approved])).toEqual(["a1", "a2"]);
+  });
+
+  it("toggles one id in the selection without changing the old set", () => {
+    const before = new Set(["a1"]);
+    expect([...toggled(before, "a2")]).toEqual(["a1", "a2"]);
+    expect([...toggled(before, "a1")]).toEqual([]);
+    expect([...before]).toEqual(["a1"]);
+  });
+
+  it("summarises the result for each id", () => {
+    expect(
+      approvalSummary([
+        { id: "a1", outcome: "approved", application: applications.approved },
+        { id: "a2", outcome: "approved", application: applications.approved },
+        { id: "a3", outcome: "already_decided", application: null },
+        { id: "a5", outcome: "not_found", application: null },
+      ]),
+    ).toBe("Approved 2 applications. 1 was already decided. 1 was not found.");
+    expect(approvalSummary([{ id: "a1", outcome: "approved", application: applications.approved }])).toBe("Approved 1 application.");
+    expect(
+      approvalSummary([
+        { id: "a3", outcome: "already_decided", application: null },
+        { id: "a4", outcome: "already_decided", application: null },
+      ]),
+    ).toBe("Approved 0 applications. 2 were already decided.");
   });
 });

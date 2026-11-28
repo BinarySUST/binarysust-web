@@ -1,6 +1,7 @@
 // Reviewing Membership Applications: the list's filters, the CSV link and the known-email hint. Pure, so the
 // dashboard views and their tests share them.
 import { API_BASE, type ApplicationStatus, type Schemas } from "@binarysust/api-client";
+import { STATUS_LABEL } from "~/features/people/components/PeopleGrid";
 
 export type Application = Schemas["membership.Application"];
 export type { ApplicationStatus };
@@ -36,24 +37,13 @@ export function csvHref(drive: string, f: Filters): string {
   return `${API_BASE}/membership/applications.csv?${params.toString()}`;
 }
 
-const statusLabel: Record<KnownPerson["status"], string> = {
-  committee: "Committee",
-  advisor: "Advisor",
-  member: "Member",
-  alumni: "Alumni",
-  guest: "Guest",
-};
-
 /** "Member since 2025", "Guest", ...: who the application's email already belongs to, or null for nobody. */
 export function knownHint(k: KnownPerson | null): string | null {
   if (!k) return null;
   const since = k.memberSince?.slice(0, 4);
   if (k.status === "member" && since) return `Member since ${since}`;
-  return since ? `${statusLabel[k.status]}, member since ${since}` : statusLabel[k.status];
+  return since ? `${STATUS_LABEL[k.status]}, member since ${since}` : STATUS_LABEL[k.status];
 }
-
-/** 2025 is the "2025-26" session. */
-export const sessionLabel = (year: number) => `${year}-${String((year + 1) % 100).padStart(2, "0")}`;
 
 /** The ids a bulk approval can take: decisions are final, so only pending applications. */
 export const pendingIds = (apps: Application[]) => apps.filter((a) => a.status === "pending").map((a) => a.id);

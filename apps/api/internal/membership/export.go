@@ -2,7 +2,6 @@ package membership
 
 import (
 	"encoding/csv"
-	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -33,7 +32,7 @@ func (s *Service) exportCSV(w http.ResponseWriter, r *http.Request) {
 		"organising_help", "status", "rejection_reason", "decided_by", "decided_at", "person_id", "applied_at"})
 	for _, x := range apps {
 		_ = cw.Write([]string{x.ID, csvSafe(x.FullName), x.Email, deref(x.Phone), deref(x.WhatsApp), deref(x.RegistrationNo),
-			departmentName(x.Department), string(x.Department), fmt.Sprintf("%d-%02d", x.Session, (x.Session+1)%100),
+			departmentName(x.Department), string(x.Department), x.SessionLabel,
 			deref(x.BloodGroup), strings.Join(textArray(x.Interests), "; "), csvSafe(x.OtherInterest),
 			csvSafe(strings.Join(x.Skills, "; ")), csvSafe(x.Comments), yesNo(x.OrganisingHelp), string(x.Status),
 			csvSafe(deref(x.RejectionReason)), csvSafe(deref(x.DecidedBy)), timeOrEmpty(x.DecidedAt), deref(x.PersonID),

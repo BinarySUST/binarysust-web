@@ -115,6 +115,10 @@ type Session struct {
 	Label string `json:"label"`
 }
 
+// sessionLabel is how a session is written: 2026 is "2026-27". The form, the review list and the
+// CSV export all show it this way.
+func sessionLabel(year int) string { return fmt.Sprintf("%d-%02d", year, (year+1)%100) }
+
 // sessionSpan is how many sessions before the current one the form accepts.
 const sessionSpan = 6
 
@@ -123,7 +127,7 @@ func sessions(now time.Time) []Session {
 	year := now.In(people.Dhaka).Year()
 	out := make([]Session, 0, sessionSpan+1)
 	for y := year; y >= year-sessionSpan; y-- {
-		out = append(out, Session{Year: y, Label: fmt.Sprintf("%d-%02d", y, (y+1)%100)})
+		out = append(out, Session{Year: y, Label: sessionLabel(y)})
 	}
 	return out
 }

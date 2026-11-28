@@ -57,6 +57,12 @@ export const POST_STATE_LABEL: Record<PostState, string> = {
   unpublished: "Unpublished",
 };
 
+export const APPLICATION_STATUS_LABEL: Record<ApplicationStatus, string> = {
+  pending: "Pending",
+  approved: "Approved",
+  rejected: "Rejected",
+};
+
 /** Narrows a <select> value to the list it was built from (the first value if it is not one). */
 export function oneOf<T extends string>(values: readonly T[], v: string): T {
   return (values as readonly string[]).includes(v) ? (v as T) : (values[0] as T);

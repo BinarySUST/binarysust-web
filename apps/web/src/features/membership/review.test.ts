@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applications } from "./fixtures";
-import { approvalSummary, csvHref, knownHint, listQuery, pendingIds, sessionLabel, toggled } from "./review";
+import { approvalSummary, csvHref, knownHint, listQuery, pendingIds, toggled } from "./review";
 
 describe("review list query", () => {
   it("sends only the filters that are set", () => {
@@ -37,13 +37,6 @@ describe("known-email hint", () => {
   it("keeps the start year next to other statuses", () => {
     expect(knownHint({ id: "p", handle: "x", name: "X", status: "alumni", memberSince: "2019-01-10" })).toBe("Alumni, member since 2019");
     expect(knownHint({ id: "p", handle: "x", name: "X", status: "committee", memberSince: null })).toBe("Committee");
-  });
-});
-
-describe("sessionLabel", () => {
-  it("writes a start year as a session", () => {
-    expect(sessionLabel(2025)).toBe("2025-26");
-    expect(sessionLabel(2099)).toBe("2099-00");
   });
 });
 

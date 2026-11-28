@@ -3,15 +3,15 @@
 import type { ReactNode } from "react";
 import { Table, td } from "~/dashboard/ui";
 import { formatFull, formatShort, formatTime } from "~/lib/format";
+import { APPLICATION_STATUS_LABEL } from "@binarysust/api-client";
 import { Button } from "@binarysust/ui/components/button";
-import { type Application, type ApplicationStatus, knownHint, sessionLabel } from "../review";
+import { type Application, type ApplicationStatus, knownHint } from "../review";
 import type { MembershipStatus } from "../status";
 
 export type Options = MembershipStatus["options"];
 
 const label = (list: { value: string; label: string }[] | undefined, v: string) => list?.find((o) => o.value === v)?.label ?? v;
 
-const statusText: Record<ApplicationStatus, string> = { pending: "Pending", approved: "Approved", rejected: "Rejected" };
 const statusTone: Record<ApplicationStatus, string> = {
   pending: "bg-yellow/15 text-ink",
   approved: "bg-ok/15 text-ink",
@@ -19,7 +19,9 @@ const statusTone: Record<ApplicationStatus, string> = {
 };
 
 export function StatusBadge({ status }: { status: ApplicationStatus }) {
-  return <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${statusTone[status]}`}>{statusText[status]}</span>;
+  return (
+    <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${statusTone[status]}`}>{APPLICATION_STATUS_LABEL[status]}</span>
+  );
 }
 
 /**
@@ -57,7 +59,7 @@ export function ApplicationsTable({
               </span>
             </td>
             <td className={`${td} text-sm`}>{label(options?.departments, a.department)}</td>
-            <td className={`${td} tabular`}>{sessionLabel(a.session)}</td>
+            <td className={`${td} tabular`}>{a.sessionLabel}</td>
             <td className={td}>{a.organisingHelp ? "Yes" : "No"}</td>
             <td className={td}>
               <StatusBadge status={a.status} />
@@ -135,7 +137,7 @@ export function ApplicationDetails({
           <span className="tabular">{a.registrationNo}</span>
         </Row>
         <Row term="Department">{label(options?.departments, a.department)}</Row>
-        <Row term="Session">{sessionLabel(a.session)}</Row>
+        <Row term="Session">{a.sessionLabel}</Row>
         <Row term="Blood group">{a.bloodGroup}</Row>
         <Row term="Interests">{interests.join(", ") || "None"}</Row>
         <Row term="Skills">{a.skills.length ? a.skills.join(", ") : "None"}</Row>
@@ -145,7 +147,7 @@ export function ApplicationDetails({
         <Row term="Comments">{a.comments ? <span className="whitespace-pre-line">{a.comments}</span> : "None"}</Row>
         {a.status !== "pending" ? (
           <Row term="Decision">
-            {statusText[a.status]}
+            {APPLICATION_STATUS_LABEL[a.status]}
             {a.decidedAt ? ` on ${when(a.decidedAt)}` : ""}
             {a.decidedBy ? ` by ${a.decidedBy}` : ""}
             {a.rejectionReason ? <span className="block">Reason: {a.rejectionReason}</span> : null}

@@ -35,6 +35,7 @@ const base: Application = {
   registrationNo: "2025331042",
   department: "CSE",
   session: 2025,
+  sessionLabel: "2025-26",
   bloodGroup: "O+",
   interests: ["competitive_programming"],
   otherInterest: "Robotics",

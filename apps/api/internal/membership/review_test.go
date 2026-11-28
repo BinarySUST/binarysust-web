@@ -74,6 +74,9 @@ func TestReviewListShowsADrivesApplications(t *testing.T) {
 		x.Status != membership.Pending || x.RejectionReason != nil || x.DecidedAt != nil || x.CreatedAt.IsZero() {
 		t.Fatalf("application fields: %+v", x)
 	}
+	if s := x.Session; x.SessionLabel != fmt.Sprintf("%d-%02d", s, (s+1)%100) {
+		t.Errorf("session label %q for %d", x.SessionLabel, s)
+	}
 	if got := list(t, a, "drive="+old.ID); len(got) != 1 || got[0].Email != "studenta@example.com" {
 		t.Fatalf("old drive: %v", emails(got))
 	}

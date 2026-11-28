@@ -1188,6 +1188,7 @@ export interface components {
             rejectionReason: string | null;
             /** Format: int64 */
             session: number;
+            sessionLabel: string;
             skills: string[];
             status: components["schemas"]["membership.ApplicationStatus"];
             whatsapp: string | null;

@@ -33,7 +33,8 @@ type Application struct {
 	Email                 string            `json:"email"`
 	people.PrivateContact                   // phone, registration number and blood group are always set
 	Department            Department        `json:"department"`
-	Session               int               `json:"session"` // start year: 2026 is "2026-27"
+	Session               int               `json:"session"`      // start year: 2026 is "2026-27"
+	SessionLabel          string            `json:"sessionLabel"` // "2026-27"
 	Interests             []Interest        `json:"interests"`
 	OtherInterest         string            `json:"otherInterest"`
 	Skills                []string          `json:"skills"`
@@ -80,6 +81,7 @@ func scanApplication(sc interface{ Scan(...any) error }) (Application, error) {
 	if x.Skills == nil {
 		x.Skills = []string{}
 	}
+	x.SessionLabel = sessionLabel(x.Session)
 	x.CreatedAt = x.CreatedAt.UTC()
 	if x.DecidedAt != nil {
 		t := x.DecidedAt.UTC()

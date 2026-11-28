@@ -1372,6 +1372,9 @@
             "format": "int64",
             "type": "integer"
           },
+          "sessionLabel": {
+            "type": "string"
+          },
           "skills": {
             "items": {
               "type": "string"
@@ -1399,6 +1402,7 @@
           "bloodGroup",
           "department",
           "session",
+          "sessionLabel",
           "interests",
           "otherInterest",
           "skills",

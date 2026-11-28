@@ -20,39 +20,63 @@ type Option struct {
 // Department is a SUST department code.
 type Department string
 
-var departments = []Option{
-	{"ARC", "Architecture"},
-	{"CEE", "Civil and Environmental Engineering"},
-	{"CEP", "Chemical Engineering and Polymer Science"},
-	{"CSE", "Computer Science and Engineering"},
-	{"EEE", "Electrical and Electronic Engineering"},
-	{"FET", "Food Engineering and Tea Technology"},
-	{"IPE", "Industrial and Production Engineering"},
-	{"MEE", "Mechanical Engineering"},
-	{"PME", "Petroleum and Mining Engineering"},
-	{"SWE", "Software Engineering"},
-	{"CHE", "Chemistry"},
-	{"GEE", "Geography and Environment"},
-	{"MAT", "Mathematics"},
-	{"OCG", "Oceanography"},
-	{"PHY", "Physics"},
-	{"STA", "Statistics"},
-	{"BMB", "Biochemistry and Molecular Biology"},
-	{"FES", "Forestry and Environmental Science"},
-	{"GEB", "Genetic Engineering and Biotechnology"},
-	{"ANP", "Anthropology"},
-	{"ECO", "Economics"},
-	{"PAD", "Public Administration"},
-	{"POL", "Political Studies"},
-	{"SCW", "Social Work"},
-	{"SOC", "Sociology"},
-	{"BAN", "Bangla"},
-	{"ENG", "English"},
-	{"BUS", "Business Administration"},
+// DepartmentOption is a department choice with the school it belongs to, so the form can
+// group the list by school.
+type DepartmentOption struct {
+	Value  string `json:"value"`
+	Label  string `json:"label"`
+	School string `json:"school"`
+}
+
+const (
+	schoolAgriculture = "Agriculture and Mineral Sciences"
+	schoolApplied     = "Applied Sciences and Technology"
+	schoolLife        = "Life Sciences"
+	schoolManagement  = "Management and Business Administration"
+	schoolPhysical    = "Physical Sciences"
+	schoolSocial      = "Social Sciences"
+)
+
+// departments are SUST's 27 departments (Wikipedia "Schools and departments", citing SUST
+// University Facts), grouped by school and alphabetical within each.
+var departments = []DepartmentOption{
+	{"FES", "Forestry and Environmental Science", schoolAgriculture},
+	{"ARC", "Architecture", schoolApplied},
+	{"CEP", "Chemical Engineering and Polymer Science", schoolApplied},
+	{"CEE", "Civil and Environmental Engineering", schoolApplied},
+	{"CSE", "Computer Science and Engineering", schoolApplied},
+	{"EEE", "Electrical and Electronic Engineering", schoolApplied},
+	{"FET", "Food Engineering and Tea Technology", schoolApplied},
+	{"IPE", "Industrial and Production Engineering", schoolApplied},
+	{"MEE", "Mechanical Engineering", schoolApplied},
+	{"PME", "Petroleum and Mining Engineering", schoolApplied},
+	{"BMB", "Biochemistry and Molecular Biology", schoolLife},
+	{"GEB", "Genetic Engineering and Biotechnology", schoolLife},
+	{"BBA", "Business Administration", schoolManagement},
+	{"CHE", "Chemistry", schoolPhysical},
+	{"GEE", "Geography and Environment", schoolPhysical},
+	{"MAT", "Mathematics", schoolPhysical},
+	{"OCG", "Oceanography", schoolPhysical},
+	{"PHY", "Physics", schoolPhysical},
+	{"STA", "Statistics", schoolPhysical},
+	{"ANP", "Anthropology", schoolSocial},
+	{"BNG", "Bangla", schoolSocial},
+	{"ECO", "Economics", schoolSocial},
+	{"ENG", "English", schoolSocial},
+	{"PSS", "Political Studies", schoolSocial},
+	{"PAD", "Public Administration", schoolSocial},
+	{"SCW", "Social Work", schoolSocial},
+	{"SOC", "Sociology", schoolSocial},
 }
 
 // Enum lists the values.
-func (Department) Enum() []string { return values(departments) }
+func (Department) Enum() []string {
+	out := make([]string, len(departments))
+	for i, d := range departments {
+		out[i] = d.Value
+	}
+	return out
+}
 
 // Interest is a field of interest from the fixed list.
 type Interest string
@@ -107,10 +131,10 @@ func sessionOK(year int, now time.Time) bool {
 
 // Options are the form's reference lists.
 type Options struct {
-	Departments []Option     `json:"departments"`
-	Sessions    []Session    `json:"sessions"`
-	Interests   []Option     `json:"interests"`
-	BloodGroups []BloodGroup `json:"bloodGroups"`
+	Departments []DepartmentOption `json:"departments"`
+	Sessions    []Session          `json:"sessions"`
+	Interests   []Option           `json:"interests"`
+	BloodGroups []BloodGroup       `json:"bloodGroups"`
 }
 
 func optionsAt(now time.Time) Options {

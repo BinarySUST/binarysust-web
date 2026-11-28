@@ -70,24 +70,30 @@ func (s *Service) reject(ctx context.Context, c ekman.Caller, in *RejectIn) (App
 	return out, err
 }
 
-// mailRejection tells the Applicant, after the commit. A mail failure never undoes the decision.
+// mailRejection tells the Applicant, after the commit.
 func (s *Service) mailRejection(ctx context.Context, email, name, label string, reason *string) {
+	why := "This can happen for several reasons, for example if we could not confirm that you are a SUST student."
+	if reason != nil {
+		why = "Reason: " + *reason
+	}
+	body := fmt.Sprintf("Hi %s,\n\nThank you for applying to Binary SUST in the %s. We are not able to accept "+
+		"your Membership Application.\n\n%s\n\nIf you think this is a mistake, you are welcome to apply again "+
+		"while applications are open: %s/join\n\nBinary SUST\n", name, label, why, s.siteURL)
+	s.mailDecision(ctx, "rejection", email, body)
+}
+
+// mailDecision emails the Applicant about a decision once the transaction in ctx commits, and
+// logs a failure as "membership: <kind> mail". A mail failure never undoes the decision.
+func (s *Service) mailDecision(ctx context.Context, kind, email, body string) {
 	if s.mail == nil {
 		return
 	}
 	db.AfterCommit(ctx, func(ctx context.Context) {
 		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 		defer cancel()
-		why := "This can happen for several reasons, for example if we could not confirm that you are a SUST student."
-		if reason != nil {
-			why = "Reason: " + *reason
-		}
-		body := fmt.Sprintf("Hi %s,\n\nThank you for applying to Binary SUST in the %s. We are not able to accept "+
-			"your Membership Application.\n\n%s\n\nIf you think this is a mistake, you are welcome to apply again "+
-			"while applications are open: %s/join\n\nBinary SUST\n", name, label, why, s.siteURL)
 		msg := mail.Message{To: []string{email}, Subject: "Your Binary SUST Membership Application", Text: body}
 		if err := s.mail.Send(ctx, msg); err != nil {
-			s.log.ErrorContext(ctx, "membership: rejection mail", "err", err.Error())
+			s.log.ErrorContext(ctx, "membership: "+kind+" mail", "err", err.Error())
 		}
 	})
 }

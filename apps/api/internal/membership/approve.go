@@ -6,11 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"time"
 
 	"github.com/sakib412/ekman"
-	"github.com/sakib412/ekman/db"
-	"github.com/sakib412/ekman/mail"
 
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/people"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/pg"
@@ -127,22 +124,11 @@ func (s *Service) approveMany(ctx context.Context, c ekman.Caller, in *ApproveMa
 	return out, nil
 }
 
-// mailApproval welcomes the new Member after the commit, with a link to sign in. A mail failure
-// never undoes the decision.
+// mailApproval welcomes the new Member after the commit, with a link to sign in.
 func (s *Service) mailApproval(ctx context.Context, email, name, label string) {
-	if s.mail == nil {
-		return
-	}
-	db.AfterCommit(ctx, func(ctx context.Context) {
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
-		defer cancel()
-		body := fmt.Sprintf("Hi %s,\n\nWelcome to Binary SUST! Your Membership Application in the %s has been "+
-			"approved, and you are now a Member of the club.\n\nSign in with the Google account for this email "+
-			"address (%s) to fill in your profile. Your profile stays hidden from the public site until you choose "+
-			"to show it.\n\nSign in: %s/login\n\nBinary SUST\n", name, label, email, s.siteURL)
-		msg := mail.Message{To: []string{email}, Subject: "Your Binary SUST Membership Application", Text: body}
-		if err := s.mail.Send(ctx, msg); err != nil {
-			s.log.ErrorContext(ctx, "membership: approval mail", "err", err.Error())
-		}
-	})
+	body := fmt.Sprintf("Hi %s,\n\nWelcome to Binary SUST! Your Membership Application in the %s has been "+
+		"approved, and you are now a Member of the club.\n\nSign in with the Google account for this email "+
+		"address (%s) to fill in your profile. Your profile stays hidden from the public site until you choose "+
+		"to show it.\n\nSign in: %s/login\n\nBinary SUST\n", name, label, email, s.siteURL)
+	s.mailDecision(ctx, "approval", email, body)
 }

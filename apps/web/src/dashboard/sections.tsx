@@ -8,6 +8,7 @@ import { BlogSection } from "~/features/blog/dashboard/BlogSection";
 import { CommitteeSection } from "~/features/committee/dashboard/CommitteeSection";
 import { EventsSection } from "~/features/events/dashboard/EventsSection";
 import { MediaSection } from "~/features/media/dashboard/MediaSection";
+import { ApplicationsSection } from "~/features/membership/dashboard/ApplicationsSection";
 import { Overview } from "~/dashboard/Overview";
 import { PeopleSection } from "~/features/people/dashboard/PeopleSection";
 import { PortfolioSection } from "~/features/portfolio/dashboard/PortfolioSection";
@@ -33,6 +34,7 @@ export const sections: Section[] = [
   { path: "events", title: "Events", icon: "calendar", requires: "events.manage", component: EventsSection },
   { path: "blog", title: "Blog", icon: "pen", requires: ["blog.write", "blog.review"], component: BlogSection },
   { path: "people", title: "People", icon: "users", requires: "people.manage", component: PeopleSection },
+  { path: "applications", title: "Applications", icon: "file", requires: "members.review", component: ApplicationsSection },
   { path: "committee", title: "Committee & roles", icon: "shield", requires: "roles.manage", component: CommitteeSection },
   { path: "talks", title: "Talks", icon: "mic", requires: "talks.manage", component: TalksSection },
   { path: "sponsors", title: "Sponsors", icon: "handshake", requires: "sponsors.manage", component: SponsorsSection },

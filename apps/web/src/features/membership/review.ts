@@ -45,6 +45,12 @@ export function knownHint(k: KnownPerson | null): string | null {
   return since ? `${STATUS_LABEL[k.status]}, member since ${since}` : STATUS_LABEL[k.status];
 }
 
+/**
+ * The most applications one bulk approval takes. Mirrors the API's maxBulk: each approval sends a welcome email, and Resend's free
+ * plan sends about 100 a day.
+ */
+export const MAX_BULK_APPROVAL = 90;
+
 /** The ids a bulk approval can take: decisions are final, so only pending applications. */
 export const pendingIds = (apps: Application[]) => apps.filter((a) => a.status === "pending").map((a) => a.id);
 

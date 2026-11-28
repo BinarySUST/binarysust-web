@@ -6,7 +6,7 @@ import { formatFull, formatShort, formatTime } from "~/lib/format";
 import { APPLICATION_STATUS_LABEL } from "@binarysust/api-client";
 import { Badge } from "@binarysust/ui/components/badge";
 import { Button } from "@binarysust/ui/components/button";
-import { type Application, type ApplicationStatus, knownHint } from "../review";
+import { type Application, type ApplicationStatus, knownHint, MAX_BULK_APPROVAL } from "../review";
 import type { MembershipStatus } from "../status";
 
 export type Options = MembershipStatus["options"];
@@ -175,6 +175,7 @@ export function BulkApproveBar({
   summary?: string | null;
 }) {
   if (count === 0 && !summary) return null;
+  const tooMany = count > MAX_BULK_APPROVAL;
   return (
     <div
       className="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-ground-2 px-4 py-3"
@@ -184,12 +185,17 @@ export function BulkApproveBar({
       {count > 0 ? (
         <>
           <span className="font-semibold tabular">{count} selected</span>
-          <Button type="button" size="sm" onClick={onApprove}>
+          <Button type="button" size="sm" onClick={onApprove} disabled={tooMany}>
             Approve {count}
           </Button>
           <Button type="button" size="sm" variant="outline" onClick={onClear}>
             Clear selection
           </Button>
+          {tooMany ? (
+            <p role="status" className="text-sm text-ink-2">
+              Approve at most {MAX_BULK_APPROVAL} at once, so the welcome emails stay under the daily sending limit.
+            </p>
+          ) : null}
         </>
       ) : null}
       {summary ? (

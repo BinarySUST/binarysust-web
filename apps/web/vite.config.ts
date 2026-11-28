@@ -15,7 +15,8 @@ export default defineConfig(({ command, mode }) => {
   const env = { ...loadEnv(mode, fileURLToPath(new URL(".", import.meta.url)), ""), ...process.env };
   return {
     // One instant shared by the pre-render and the browser bundle, so "upcoming" hydrates without a mismatch.
-    define: { __BUILD_TIME__: JSON.stringify(Date.now()) },
+    // SITE_URL reaches the browser bundle too (src/lib/site.ts); empty falls back to the production origin.
+    define: { __BUILD_TIME__: JSON.stringify(Date.now()), __SITE_URL__: JSON.stringify(env.SITE_URL ?? "") },
     resolve: { alias: { "~": fileURLToPath(new URL("./src", import.meta.url)) } },
     server: {
       // `pnpm dev` puts Caddy on http://binarysust.localhost (port 80) in front of this server (from Docker), so bind

@@ -1,6 +1,7 @@
 package membership_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/membership"
@@ -90,5 +91,41 @@ func TestReviewNeedsThePermission(t *testing.T) {
 		if r := committee.Do(c.method, c.path, map[string]string{}); r.Status() != 403 {
 			t.Errorf("committee %s %s: %d", c.method, c.path, r.Status())
 		}
+	}
+}
+
+// names lists the applicants' email local parts, space-separated.
+func names(apps []membership.Application) string {
+	out := []string{}
+	for _, e := range emails(apps) {
+		out = append(out, strings.TrimSuffix(e, "@example.com"))
+	}
+	return strings.Join(out, " ")
+}
+
+func TestReviewFilters(t *testing.T) {
+	a := testapp.New(t)
+	d := openDrive(t, a, "2026-27 intake")
+	depts := membership.Department("").Enum()
+	mustApply(t, a, student(0, map[string]any{"department": depts[0], "interests": []string{"research"}, "organisingHelp": false}))
+	mustApply(t, a, student(1, map[string]any{"department": depts[1], "interests": []string{"research", "open_source"}, "organisingHelp": true}))
+	mustApply(t, a, student(2, map[string]any{"department": depts[1], "interests": []string{"cybersecurity"}, "organisingHelp": false}))
+	q := "drive=" + d.ID
+	for query, want := range map[string]string{
+		q:                             "studenta studentb studentc",
+		q + "&status=pending":         "studenta studentb studentc",
+		q + "&status=rejected":        "",
+		q + "&department=" + depts[1]: "studentb studentc",
+		q + "&interest=research":      "studenta studentb",
+		q + "&organisingHelp=true":    "studentb",
+		q + "&organisingHelp=false":   "studenta studentc",
+		q + "&department=" + depts[1] + "&interest=research": "studentb",
+	} {
+		if got := names(list(t, a, query)); got != want {
+			t.Errorf("%s: got %q, want %q", query, got, want)
+		}
+	}
+	if r := a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications?"+q+"&status=maybe", nil); r.Status() != 422 {
+		t.Errorf("unknown status: %d", r.Status())
 	}
 }

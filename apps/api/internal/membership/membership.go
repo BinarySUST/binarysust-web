@@ -75,6 +75,8 @@ func (s *Service) Module() ekman.Module {
 				ekman.Use(noStore), ekman.Summary("A drive's Membership Applications, oldest first, with filters"))
 			ekman.Handle(r, "GET /membership/applications/{id}", ekman.Requires(Review), s.getApplication,
 				ekman.Use(noStore), ekman.Summary("One Membership Application"))
+			r.Raw("GET /membership/applications.csv", ekman.Requires(Review), http.HandlerFunc(s.exportCSV),
+				ekman.Summary("A drive's Membership Applications as CSV, with the list's filters"))
 		},
 	}
 }

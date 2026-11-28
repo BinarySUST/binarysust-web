@@ -1,8 +1,13 @@
 package membership_test
 
 import (
+	"bytes"
+	"encoding/csv"
+	"fmt"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/membership"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/people"
@@ -86,6 +91,7 @@ func TestReviewNeedsThePermission(t *testing.T) {
 	for _, c := range []struct{ method, path string }{
 		{"GET", "/api/v1/membership/applications?drive=" + d.ID},
 		{"GET", "/api/v1/membership/applications/" + id},
+		{"GET", "/api/v1/membership/applications.csv?drive=" + d.ID},
 	} {
 		if r := a.Anonymous().Do(c.method, c.path, map[string]string{}); r.Status() != 401 {
 			t.Errorf("anonymous %s %s: %d", c.method, c.path, r.Status())
@@ -142,6 +148,51 @@ func TestKnownEmailHint(t *testing.T) {
 		if r := a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications/"+id, nil); r.Status() != 404 {
 			t.Errorf("unknown %s: %d", id, r.Status())
 		}
+	}
+}
+
+func TestCSVExport(t *testing.T) {
+	a := testapp.New(t)
+	d := openDrive(t, a, "2026-27 intake")
+	depts := membership.Department("").Enum()
+	mustApply(t, a, student(0, map[string]any{"department": depts[0], "fullName": "=HYPERLINK(1)", "organisingHelp": false}))
+	mustApply(t, a, student(1, map[string]any{"department": depts[1], "whatsapp": "01812345678", "otherInterest": "Robotics",
+		"interests": []string{"research", "open_source"}, "skills": []string{"Go", "SQL"}, "comments": "Hi, there", "organisingHelp": true}))
+
+	r := a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications.csv?drive="+d.ID+"&department="+depts[1], nil)
+	if r.Status() != 200 || !strings.HasPrefix(r.Header().Get("Content-Type"), "text/csv") ||
+		!strings.Contains(r.Header().Get("Content-Disposition"), "attachment") || r.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("csv: %d %v", r.Status(), r.Header())
+	}
+	rows, err := csv.NewReader(bytes.NewReader(r.Body())).ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	header := "full_name,email,phone,whatsapp,registration_no,department,session,blood_group,interests,other_interest," +
+		"skills,comments,organising_help,status,rejection_reason,decided_at,applied_at"
+	if len(rows) != 2 || strings.Join(rows[0], ",") != header {
+		t.Fatalf("csv rows: %q", rows)
+	}
+	session := time.Now().In(people.Dhaka).Year() - 1
+	row := rows[1]
+	want := []string{"Student B", "studentb@example.com", "+8801712345678", "01812345678", "2025331100", depts[1],
+		fmt.Sprintf("%d-%02d", session, (session+1)%100), "O+", "research; open_source", "Robotics", "Go; SQL", "Hi, there",
+		"yes", "pending", "", ""}
+	if !slices.Equal(row[:len(want)], want) {
+		t.Errorf("row:\n got %q\nwant %q", row[:len(want)], want)
+	}
+	if _, err := time.Parse(time.RFC3339, row[16]); err != nil {
+		t.Errorf("applied_at %q: %v", row[16], err)
+	}
+
+	// The whole drive, and formula-looking names are defused.
+	r = a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications.csv?drive="+d.ID, nil)
+	rows, _ = csv.NewReader(bytes.NewReader(r.Body())).ReadAll()
+	if len(rows) != 3 || rows[1][0] != "'=HYPERLINK(1)" || rows[1][12] != "no" {
+		t.Errorf("all rows: %q", rows)
+	}
+	if r := a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications.csv", nil); r.Status() != 422 {
+		t.Errorf("no drive: %d", r.Status())
 	}
 }
 

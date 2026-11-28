@@ -101,6 +101,15 @@ describe("bulk approve", () => {
     expect(html).toContain("Approve 3");
   });
 
+  it("won't approve more than one bulk approval takes, and says why", () => {
+    const at = clean(renderToString(<BulkApproveBar count={90} onApprove={() => {}} onClear={() => {}} />));
+    expect(at).not.toMatch(/ disabled=""/);
+    expect(at).not.toContain("Approve at most");
+    const over = clean(renderToString(<BulkApproveBar count={91} onApprove={() => {}} onClear={() => {}} />));
+    expect(over).toMatch(/<button[^>]* disabled=""[^>]*>Approve 91/);
+    expect(over).toContain("Approve at most 90 at once");
+  });
+
   it("stays out of the way with nothing selected, but still shows the last result", () => {
     expect(renderToString(<BulkApproveBar count={0} onApprove={() => {}} onClear={() => {}} />)).toBe("");
     const html = clean(

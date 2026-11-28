@@ -19,19 +19,19 @@ import (
 
 // ApplicationIn is what an Applicant sends from the public /join form.
 type ApplicationIn struct {
-	FullName       string     `json:"fullName"`
-	Email          string     `json:"email"`
-	Phone          string     `json:"phone"`
-	WhatsApp       *string    `json:"whatsapp,omitempty"`
-	RegistrationNo string     `json:"registrationNo"`
-	Department     Department `json:"department"`
-	Session        int        `json:"session"` // start year: 2026 is "2026-27"
-	BloodGroup     BloodGroup `json:"bloodGroup"`
-	Interests      []Interest `json:"interests"`
-	OtherInterest  string     `json:"otherInterest,omitempty"`
-	Skills         []string   `json:"skills,omitempty"`
-	Comments       string     `json:"comments,omitempty"`
-	OrganisingHelp bool       `json:"organisingHelp"` // wants to help organise on-site programs
+	FullName       string            `json:"fullName"`
+	Email          string            `json:"email"`
+	Phone          string            `json:"phone"`
+	WhatsApp       *string           `json:"whatsapp,omitempty"`
+	RegistrationNo string            `json:"registrationNo"`
+	Department     Department        `json:"department"`
+	Session        int               `json:"session"` // start year: 2026 is "2026-27"
+	BloodGroup     people.BloodGroup `json:"bloodGroup"`
+	Interests      []Interest        `json:"interests"`
+	OtherInterest  string            `json:"otherInterest,omitempty"`
+	Skills         []string          `json:"skills,omitempty"`
+	Comments       string            `json:"comments,omitempty"`
+	OrganisingHelp bool              `json:"organisingHelp"` // wants to help organise on-site programs
 }
 
 // Receipt confirms an accepted application. It says nothing about whether the email belongs
@@ -87,7 +87,7 @@ func (in *ApplicationIn) normalise(v *ekman.Validation, now time.Time) {
 	v.OneOf("department", string(in.Department), Department("").Enum()...)
 	v.Check(sessionValid, "session", "pick a session from the list")
 	v.Required("bloodGroup", string(in.BloodGroup))
-	v.OneOf("bloodGroup", string(in.BloodGroup), BloodGroup("").Enum()...)
+	v.OneOf("bloodGroup", string(in.BloodGroup), people.BloodGroup("").Enum()...)
 
 	in.OtherInterest = strings.TrimSpace(in.OtherInterest)
 	v.MaxLen("otherInterest", in.OtherInterest, maxOtherInterest)

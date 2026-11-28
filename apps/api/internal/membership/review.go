@@ -36,7 +36,7 @@ type Application struct {
 	RegistrationNo  string            `json:"registrationNo"`
 	Department      Department        `json:"department"`
 	Session         int               `json:"session"` // start year: 2026 is "2026-27"
-	BloodGroup      BloodGroup        `json:"bloodGroup"`
+	BloodGroup      people.BloodGroup `json:"bloodGroup"`
 	Interests       []Interest        `json:"interests"`
 	OtherInterest   string            `json:"otherInterest"`
 	Skills          []string          `json:"skills"`

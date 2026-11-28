@@ -139,7 +139,7 @@ func TestStatusServesTheFormOptions(t *testing.T) {
 	if len(o.Interests) < 5 || o.Interests[0].Value == "" || o.Interests[0].Label == "" {
 		t.Fatalf("interests: %+v", o.Interests)
 	}
-	if !slices.Equal(o.BloodGroups, []membership.BloodGroup{"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"}) {
+	if !slices.Equal(o.BloodGroups, []people.BloodGroup{"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"}) {
 		t.Fatalf("blood groups: %+v", o.BloodGroups)
 	}
 }

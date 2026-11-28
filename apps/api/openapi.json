@@ -1278,7 +1278,7 @@
       "membership.Application": {
         "properties": {
           "bloodGroup": {
-            "$ref": "#/components/schemas/membership.BloodGroup"
+            "$ref": "#/components/schemas/people.BloodGroup"
           },
           "comments": {
             "type": "string"
@@ -1404,7 +1404,7 @@
       "membership.ApplicationIn": {
         "properties": {
           "bloodGroup": {
-            "$ref": "#/components/schemas/membership.BloodGroup"
+            "$ref": "#/components/schemas/people.BloodGroup"
           },
           "comments": {
             "type": "string"
@@ -1522,19 +1522,6 @@
           "ids"
         ],
         "type": "object"
-      },
-      "membership.BloodGroup": {
-        "enum": [
-          "A+",
-          "A-",
-          "B+",
-          "B-",
-          "AB+",
-          "AB-",
-          "O+",
-          "O-"
-        ],
-        "type": "string"
       },
       "membership.Department": {
         "enum": [
@@ -1692,7 +1679,7 @@
         "properties": {
           "bloodGroups": {
             "items": {
-              "$ref": "#/components/schemas/membership.BloodGroup"
+              "$ref": "#/components/schemas/people.BloodGroup"
             },
             "type": "array"
           },

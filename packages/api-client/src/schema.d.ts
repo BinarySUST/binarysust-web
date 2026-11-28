@@ -1166,7 +1166,7 @@ export interface components {
         /** @enum {string} */
         "media.PurposeName": "avatar" | "cv" | "event" | "file" | "logo" | "post" | "talk";
         "membership.Application": {
-            bloodGroup: components["schemas"]["membership.BloodGroup"];
+            bloodGroup: components["schemas"]["people.BloodGroup"];
             comments: string;
             /** Format: date-time */
             createdAt: string;
@@ -1193,7 +1193,7 @@ export interface components {
             whatsapp: string | null;
         };
         "membership.ApplicationIn": {
-            bloodGroup: components["schemas"]["membership.BloodGroup"];
+            bloodGroup: components["schemas"]["people.BloodGroup"];
             comments?: string;
             department: components["schemas"]["membership.Department"];
             email: string;
@@ -1220,8 +1220,6 @@ export interface components {
         "membership.ApproveManyIn": {
             ids: string[];
         };
-        /** @enum {string} */
-        "membership.BloodGroup": "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
         /** @enum {string} */
         "membership.Department": "FES" | "ARC" | "CEP" | "CEE" | "CSE" | "EEE" | "FET" | "IPE" | "MEE" | "PME" | "BMB" | "GEB" | "BBA" | "CHE" | "GEE" | "MAT" | "OCG" | "PHY" | "STA" | "ANP" | "BNG" | "ECO" | "ENG" | "PSS" | "PAD" | "SCW" | "SOC";
         "membership.DepartmentOption": {
@@ -1254,7 +1252,7 @@ export interface components {
             value: string;
         };
         "membership.Options": {
-            bloodGroups: components["schemas"]["membership.BloodGroup"][];
+            bloodGroups: components["schemas"]["people.BloodGroup"][];
             departments: components["schemas"]["membership.DepartmentOption"][];
             interests: components["schemas"]["membership.Option"][];
             sessions: components["schemas"]["membership.Session"][];

@@ -109,12 +109,6 @@ var interests = []Option{
 // Enum lists the values.
 func (Interest) Enum() []string { return values(interests) }
 
-// BloodGroup is one of the eight ABO/Rh groups.
-type BloodGroup string
-
-// Enum lists the values.
-func (BloodGroup) Enum() []string { return []string{"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"} }
-
 // Session is a SUST session, stored as its start year: 2026 is "2026-27".
 type Session struct {
 	Year  int    `json:"year"`
@@ -141,16 +135,16 @@ func sessionOK(year int, now time.Time) bool {
 
 // Options are the form's reference lists.
 type Options struct {
-	Departments []DepartmentOption `json:"departments"`
-	Sessions    []Session          `json:"sessions"`
-	Interests   []Option           `json:"interests"`
-	BloodGroups []BloodGroup       `json:"bloodGroups"`
+	Departments []DepartmentOption  `json:"departments"`
+	Sessions    []Session           `json:"sessions"`
+	Interests   []Option            `json:"interests"`
+	BloodGroups []people.BloodGroup `json:"bloodGroups"`
 }
 
 func optionsAt(now time.Time) Options {
-	var groups []BloodGroup
-	for _, g := range BloodGroup("").Enum() {
-		groups = append(groups, BloodGroup(g))
+	var groups []people.BloodGroup
+	for _, g := range people.BloodGroup("").Enum() {
+		groups = append(groups, people.BloodGroup(g))
 	}
 	return Options{Departments: slices.Clone(departments), Sessions: sessions(now),
 		Interests: slices.Clone(interests), BloodGroups: groups}

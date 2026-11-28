@@ -45,6 +45,7 @@ type Application struct {
 	Status          ApplicationStatus `json:"status"`
 	RejectionReason *string           `json:"rejectionReason"`
 	DecidedAt       *time.Time        `json:"decidedAt"`
+	DecidedBy       *string           `json:"decidedBy"` // the deciding account's name, or its email
 	CreatedAt       time.Time         `json:"createdAt"`
 	// KnownPerson is the existing Person with this email, or null: approval updates that Person
 	// instead of creating one. Computed when read; reviewers only.
@@ -62,14 +63,14 @@ type KnownPerson struct {
 
 const applicationCols = `a.id, a.drive_id, a.full_name, a.email, a.phone, a.whatsapp, a.registration_no, a.department,
 	a.session_year, a.blood_group, a.interests, a.other_interest, a.skills, a.comments, a.organising_help,
-	a.status, a.rejection_reason, a.decided_at, a.created_at`
+	a.status, a.rejection_reason, a.decided_at, coalesce(nullif(dec.name, ''), dec.email), a.created_at`
 
 func scanApplication(sc interface{ Scan(...any) error }) (Application, error) {
 	var x Application
 	var interests, skills []string
 	err := sc.Scan(&x.ID, &x.DriveID, &x.FullName, &x.Email, &x.Phone, &x.WhatsApp, &x.RegistrationNo, &x.Department,
 		&x.Session, &x.BloodGroup, pg.Array(&interests), &x.OtherInterest, pg.Array(&skills), &x.Comments, &x.OrganisingHelp,
-		&x.Status, &x.RejectionReason, &x.DecidedAt, &x.CreatedAt)
+		&x.Status, &x.RejectionReason, &x.DecidedAt, &x.DecidedBy, &x.CreatedAt)
 	if err != nil {
 		return x, err
 	}
@@ -132,6 +133,7 @@ func (in *ListIn) where() (string, []any) {
 // queryApplications returns the matching applications, oldest first.
 func (s *Service) queryApplications(ctx context.Context, where string, args ...any) ([]Application, error) {
 	rows, err := s.db.Q(ctx).QueryContext(ctx, `SELECT `+applicationCols+` FROM membership_applications a
+		LEFT JOIN accounts dec ON dec.id = a.decided_by
 		WHERE `+where+` ORDER BY a.created_at, a.id`, args...)
 	if err != nil {
 		return nil, err

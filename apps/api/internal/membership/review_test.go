@@ -92,6 +92,7 @@ func TestReviewNeedsThePermission(t *testing.T) {
 		{"GET", "/api/v1/membership/applications?drive=" + d.ID},
 		{"GET", "/api/v1/membership/applications/" + id},
 		{"GET", "/api/v1/membership/applications.csv?drive=" + d.ID},
+		{"POST", "/api/v1/membership/applications/" + id + "/reject"},
 	} {
 		if r := a.Anonymous().Do(c.method, c.path, map[string]string{}); r.Status() != 401 {
 			t.Errorf("anonymous %s %s: %d", c.method, c.path, r.Status())
@@ -193,6 +194,102 @@ func TestCSVExport(t *testing.T) {
 	}
 	if r := a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications.csv", nil); r.Status() != 422 {
 		t.Errorf("no drive: %d", r.Status())
+	}
+}
+
+func reject(a *testapp.App, as, id string, body any) (int, string, membership.Application) {
+	r := a.As(as, membership.Review).Do("POST", "/api/v1/membership/applications/"+id+"/reject", body)
+	var x membership.Application
+	if r.Status() == 200 {
+		r.JSON(&x)
+	}
+	return r.Status(), r.ErrorCode(), x
+}
+
+func TestRejectWithAReason(t *testing.T) {
+	a := testapp.New(t)
+	d := openDrive(t, a, "2026-27 intake")
+	reviewer := a.Account(t, "Reviewer@example.com")
+	mustApply(t, a, student(0, nil))
+	id := list(t, a, "drive="+d.ID)[0].ID
+
+	before := time.Now().Add(-time.Minute)
+	st, code, x := reject(a, reviewer, id, map[string]any{"reason": "  Not a SUST student  "})
+	if st != 200 || x.Status != membership.Rejected || x.RejectionReason == nil || *x.RejectionReason != "Not a SUST student" ||
+		x.DecidedAt == nil || x.DecidedAt.Before(before) || x.DecidedBy == nil || *x.DecidedBy != "Reviewer@example.com" {
+		t.Fatalf("reject: %d %s %+v", st, code, x)
+	}
+	if got := detail(t, a, id); got.Status != membership.Rejected || got.DecidedBy == nil {
+		t.Errorf("detail after reject: %+v", got)
+	}
+	if got := names(list(t, a, "drive="+d.ID+"&status=rejected")); got != "studenta" {
+		t.Errorf("rejected filter: %q", got)
+	}
+
+	sent := a.Mail.Sent()
+	if len(sent) != 1 || len(sent[0].To) != 1 || sent[0].To[0] != "studenta@example.com" ||
+		!strings.Contains(sent[0].Subject, "Binary SUST") || !strings.Contains(sent[0].Text, "Student A") ||
+		!strings.Contains(sent[0].Text, "2026-27 intake") || !strings.Contains(sent[0].Text, "Reason: Not a SUST student") {
+		t.Fatalf("rejection email: %+v", sent)
+	}
+
+	// Decisions are final.
+	if st, code, _ := reject(a, reviewer, id, map[string]any{}); st != 409 || code != "already_decided" {
+		t.Errorf("reject twice: %d %s", st, code)
+	}
+	if len(a.Mail.Sent()) != 1 {
+		t.Errorf("a refused decision sent mail")
+	}
+	if st, _, _ := reject(a, reviewer, "00000000-0000-0000-0000-000000000000", map[string]any{}); st != 404 {
+		t.Errorf("reject unknown: %d", st)
+	}
+	if st, _, _ := reject(a, reviewer, id, map[string]any{"reason": strings.Repeat("x", 501)}); st != 422 {
+		t.Errorf("long reason: %d", st)
+	}
+}
+
+func TestRejectWithoutAReason(t *testing.T) {
+	a := testapp.New(t)
+	d := openDrive(t, a, "2026-27 intake")
+	mustApply(t, a, student(0, nil))
+	mustApply(t, a, student(1, nil))
+	got := list(t, a, "drive="+d.ID)
+	reviewer := a.Account(t, "reviewer@example.com")
+
+	// No reason at all, and a blank one, both send the generic email.
+	for i, body := range []any{map[string]any{}, map[string]any{"reason": "   "}} {
+		st, code, x := reject(a, reviewer, got[i].ID, body)
+		if st != 200 || x.Status != membership.Rejected || x.RejectionReason != nil {
+			t.Fatalf("reject %d: %d %s %+v", i, st, code, x)
+		}
+	}
+	sent := a.Mail.Sent()
+	if len(sent) != 2 || sent[0].To[0] != "studenta@example.com" || sent[1].To[0] != "studentb@example.com" {
+		t.Fatalf("rejection emails: %+v", sent)
+	}
+	for _, m := range sent {
+		if strings.Contains(m.Text, "Reason:") || !strings.Contains(m.Text, "not able to accept") {
+			t.Errorf("generic rejection email: %q", m.Text)
+		}
+	}
+}
+
+func TestReapplyAfterRejection(t *testing.T) {
+	a := testapp.New(t)
+	d := openDrive(t, a, "2026-27 intake")
+	mustApply(t, a, student(0, nil))
+	id := list(t, a, "drive="+d.ID)[0].ID
+	if st, code := apply(a, student(0, nil)); st != 409 || code != "already_applied" {
+		t.Fatalf("duplicate while pending: %d %s", st, code)
+	}
+	if st, code, _ := reject(a, a.Account(t, "reviewer@example.com"), id, map[string]any{"reason": "Duplicate"}); st != 200 {
+		t.Fatalf("reject: %d %s", st, code)
+	}
+	// The same email and registration number apply again in the same drive.
+	mustApply(t, a, student(0, map[string]any{"fullName": "Student A Again"}))
+	got := list(t, a, "drive="+d.ID)
+	if len(got) != 2 || got[0].Status != membership.Rejected || got[1].Status != membership.Pending || got[1].FullName != "Student A Again" {
+		t.Fatalf("after re-applying: %+v", got)
 	}
 }
 

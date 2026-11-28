@@ -13,6 +13,7 @@ import (
 
 	"github.com/sakib412/ekman"
 
+	"github.com/BinarySUST/binarysust-web/apps/api/internal/people"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/pg"
 )
 
@@ -48,8 +49,6 @@ const (
 	maxSkills        = 30
 	maxSkill         = 40
 	maxComments      = 2000
-	minPhoneDigits   = 7
-	maxPhoneDigits   = 15
 )
 
 // normalise cleans the input in place and records every problem in v. The session range
@@ -65,11 +64,11 @@ func (in *ApplicationIn) normalise(v *ekman.Validation, now time.Time) {
 	v.Email("email", in.Email)
 
 	var ok bool
-	in.Phone, ok = normalisePhone(in.Phone)
+	in.Phone, ok = people.NormalisePhone(in.Phone)
 	v.Required("phone", in.Phone)
 	v.Check(in.Phone == "" || ok, "phone", "enter a phone number with 7 to 15 digits")
 	if in.WhatsApp != nil {
-		w, ok := normalisePhone(*in.WhatsApp)
+		w, ok := people.NormalisePhone(*in.WhatsApp)
 		v.Check(w == "" || ok, "whatsapp", "enter a phone number with 7 to 15 digits")
 		in.WhatsApp = &w
 		if w == "" {
@@ -77,7 +76,7 @@ func (in *ApplicationIn) normalise(v *ekman.Validation, now time.Time) {
 		}
 	}
 
-	in.RegistrationNo = NormaliseRegistrationNo(in.RegistrationNo)
+	in.RegistrationNo = people.NormaliseRegistrationNo(in.RegistrationNo)
 	v.Required("registrationNo", in.RegistrationNo)
 	sessionValid := sessionOK(in.Session, now)
 	if msg := registrationNoProblem(in.RegistrationNo, in.Session, sessionValid); msg != "" {
@@ -137,28 +136,6 @@ func registrationNoProblem(regNo string, session int, sessionValid bool) string 
 		return fmt.Sprintf("should start with your session year, %d", session)
 	}
 	return ""
-}
-
-// NormaliseRegistrationNo drops spaces and dashes and upper-cases letters, so "2025-331 042"
-// and "2025331042" are the same student.
-func NormaliseRegistrationNo(s string) string {
-	return strings.ToUpper(strings.NewReplacer(" ", "", "-", "", "\t", "").Replace(strings.TrimSpace(s)))
-}
-
-// normalisePhone drops spaces, dashes, dots and parentheses. ok reports a plausible number:
-// an optional leading + and 7 to 15 digits.
-func normalisePhone(s string) (string, bool) {
-	p := strings.NewReplacer(" ", "", "-", "", ".", "", "(", "", ")", "").Replace(strings.TrimSpace(s))
-	digits := strings.TrimPrefix(p, "+")
-	if len(digits) < minPhoneDigits || len(digits) > maxPhoneDigits {
-		return p, false
-	}
-	for _, c := range digits {
-		if c < '0' || c > '9' {
-			return p, false
-		}
-	}
-	return p, true
 }
 
 func (s *Service) apply(ctx context.Context, _ ekman.Caller, in *ApplicationIn) (Receipt, error) {

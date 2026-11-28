@@ -34,7 +34,7 @@ export const sections: Section[] = [
   { path: "events", title: "Events", icon: "calendar", requires: "events.manage", component: EventsSection },
   { path: "blog", title: "Blog", icon: "pen", requires: ["blog.write", "blog.review"], component: BlogSection },
   { path: "people", title: "People", icon: "users", requires: "people.manage", component: PeopleSection },
-  { path: "applications", title: "Applications", icon: "file", requires: "members.review", component: ApplicationsSection },
+  { path: "applications", title: "Applications", icon: "file", requires: "membership.review", component: ApplicationsSection },
   { path: "committee", title: "Committee & roles", icon: "shield", requires: "roles.manage", component: CommitteeSection },
   { path: "talks", title: "Talks", icon: "mic", requires: "talks.manage", component: TalksSection },
   { path: "sponsors", title: "Sponsors", icon: "handshake", requires: "sponsors.manage", component: SponsorsSection },

@@ -144,7 +144,7 @@ func TestStatusServesTheFormOptions(t *testing.T) {
 	}
 }
 
-// members.review reaches a committee member through the position role mapping.
+// membership.review reaches a committee member through the position role mapping.
 func TestReviewerRoleThroughAPosition(t *testing.T) {
 	a := testapp.New(t)
 	person := a.QueryString(t, `INSERT INTO persons (handle, name, email) VALUES ('rev', 'Rev', 'rev@example.com') RETURNING id`)

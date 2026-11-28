@@ -114,7 +114,7 @@ func TestBootAndOpenAPI(t *testing.T) {
 		Enum []string `json:"enum"`
 	}
 	_ = json.Unmarshal(spec.Components.Schemas["Permission"], &perms)
-	want := []string{"blog.review", "blog.write", "events.checkin", "events.manage", "media.upload", "members.review", "people.manage",
+	want := []string{"blog.review", "blog.write", "events.checkin", "events.manage", "media.upload", "membership.review", "people.manage",
 		"profile.edit_own", "roles.manage", "site.publish", "sponsors.manage", "talks.manage"}
 	if !slices.Equal(perms.Enum, want) {
 		t.Errorf("permissions: %v", perms.Enum)

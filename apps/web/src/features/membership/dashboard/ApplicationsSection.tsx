@@ -1,4 +1,4 @@
-// Dashboard "Applications" (members.review): open and close Membership Drives, then review a drive's applications
+// Dashboard "Applications" (membership.review): open and close Membership Drives, then review a drive's applications
 // (ApplicationsReview). Opening or closing takes effect on /join right away; nothing is republished.
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";

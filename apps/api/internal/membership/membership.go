@@ -28,7 +28,7 @@ import (
 var migrations embed.FS
 
 // Review covers managing drives and viewing, deciding and exporting applications.
-const Review rbac.Permission = "members.review"
+const Review rbac.Permission = "membership.review"
 
 // Service is the membership module.
 type Service struct {

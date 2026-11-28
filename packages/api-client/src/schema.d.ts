@@ -876,7 +876,7 @@ export interface components {
          * @description A permission declared by a module.
          * @enum {string}
          */
-        Permission: "blog.review" | "blog.write" | "events.checkin" | "events.manage" | "media.upload" | "members.review" | "people.manage" | "profile.edit_own" | "roles.manage" | "site.publish" | "sponsors.manage" | "talks.manage";
+        Permission: "blog.review" | "blog.write" | "events.checkin" | "events.manage" | "media.upload" | "membership.review" | "people.manage" | "profile.edit_own" | "roles.manage" | "site.publish" | "sponsors.manage" | "talks.manage";
         "access.Account": {
             avatarUrl: string | null;
             email: string;

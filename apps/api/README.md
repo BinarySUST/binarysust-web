@@ -169,7 +169,7 @@ and the CI check see it. The document ekman serves at runtime (`GET /api/v1/open
 | `MEDIA_DIR`, `MEDIA_BASE_URL`                                          | local uploads directory (relative to `apps/api/`, where the server runs) and its URL             |
 | `GITHUB_MEDIA_REPOSITORY`, `GITHUB_MEDIA_TOKEN`, `GITHUB_MEDIA_BRANCH` | production uploads: commit to this repo (Contents API); `MEDIA_BASE_URL` is where it is served   |
 | `GITHUB_REPOSITORY`, `GITHUB_DISPATCH_TOKEN`                           | send `repository_dispatch` `publish` after content writes; unset logs instead                    |
-| `BREVO_API_KEY`, `MAIL_FROM`                                           | RSVP mail through Brevo; an empty key logs mail                                                  |
+| `RESEND_API_KEY`, `MAIL_FROM`, `MAIL_REPLY_TO`                         | mail through Resend, from an address on `mail.binarysust.org`; an empty key logs mail            |
 | `CORS_ORIGINS`                                                         | comma-separated extra origins (normally empty: the site proxies `/api/*`)                        |
 | `PORT`                                                                 | listen port, default 8080                                                                        |
 

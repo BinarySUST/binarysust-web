@@ -30,6 +30,7 @@ import (
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/club"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/media"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/republish"
+	"github.com/BinarySUST/binarysust-web/apps/api/internal/resend"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/site"
 )
 
@@ -42,8 +43,9 @@ type Config struct {
 	DevAdminEmail      string // DEV_ADMIN_EMAIL: dev sign-in, honored only on a local PUBLIC_URL
 	MediaDir           string // MEDIA_DIR: local uploads (development)
 	MediaBaseURL       string // MEDIA_BASE_URL: where uploads are served
-	BrevoAPIKey        string // BREVO_API_KEY: empty logs mail instead
-	MailFrom           string // MAIL_FROM
+	ResendAPIKey       string // RESEND_API_KEY: empty logs mail instead
+	MailFrom           string // MAIL_FROM: an address on the domain verified in Resend
+	MailReplyTo        string // MAIL_REPLY_TO: where replies go; optional
 	DispatchToken      string // GITHUB_DISPATCH_TOKEN: repository_dispatch on content changes
 	Repository         string // GITHUB_REPOSITORY: owner/name of the site repo
 	MediaToken         string // GITHUB_MEDIA_TOKEN: contents:write on the media repo
@@ -78,8 +80,9 @@ func LoadConfig(getenv func(string) string) Config {
 		DevAdminEmail:      getenv("DEV_ADMIN_EMAIL"),
 		MediaDir:           getenv("MEDIA_DIR"),
 		MediaBaseURL:       getenv("MEDIA_BASE_URL"),
-		BrevoAPIKey:        getenv("BREVO_API_KEY"),
+		ResendAPIKey:       getenv("RESEND_API_KEY"),
 		MailFrom:           getenv("MAIL_FROM"),
+		MailReplyTo:        getenv("MAIL_REPLY_TO"),
 		DispatchToken:      getenv("GITHUB_DISPATCH_TOKEN"),
 		Repository:         getenv("GITHUB_REPOSITORY"),
 		MediaToken:         getenv("GITHUB_MEDIA_TOKEN"),
@@ -165,8 +168,8 @@ func NewApp(cfg Config, database *db.DB, logger *slog.Logger) (*Server, error) {
 }
 
 func mailer(cfg Config, logger *slog.Logger) mail.Sender {
-	if cfg.BrevoAPIKey != "" {
-		return mail.Brevo(cfg.BrevoAPIKey, cfg.MailFrom, "Binary SUST")
+	if cfg.ResendAPIKey != "" {
+		return &resend.Sender{APIKey: cfg.ResendAPIKey, From: "Binary SUST <" + cfg.MailFrom + ">", ReplyTo: cfg.MailReplyTo}
 	}
 	return mail.Log(logger)
 }

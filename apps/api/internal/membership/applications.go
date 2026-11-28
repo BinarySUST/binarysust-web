@@ -61,7 +61,7 @@ func (in *ApplicationIn) normalise(v *ekman.Validation, now time.Time) {
 	v.MaxLen("email", in.Email, maxEmail)
 	v.Email("email", in.Email)
 
-	in.PrivateContact.Normalise(v)
+	in.Normalise(v) // the embedded PrivateContact's phone and blood group checks
 	v.Required("phone", deref(in.Phone))
 	regNo := deref(in.RegistrationNo)
 	v.Required("registrationNo", regNo)

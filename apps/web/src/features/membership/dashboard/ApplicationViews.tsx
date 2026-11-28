@@ -1,27 +1,27 @@
 // Presentational views for reviewing Membership Applications: the table and the detail panel. No queries or router
 // links here, so they render in tests; ApplicationsReview wires them up.
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Table, td } from "~/dashboard/ui";
 import { formatFull, formatShort, formatTime } from "~/lib/format";
 import { APPLICATION_STATUS_LABEL } from "@binarysust/api-client";
+import { Badge } from "@binarysust/ui/components/badge";
 import { Button } from "@binarysust/ui/components/button";
 import { type Application, type ApplicationStatus, knownHint } from "../review";
 import type { MembershipStatus } from "../status";
 
 export type Options = MembershipStatus["options"];
+type BadgeProps = ComponentProps<typeof Badge>;
 
 const label = (list: { value: string; label: string }[] | undefined, v: string) => list?.find((o) => o.value === v)?.label ?? v;
 
-const statusTone: Record<ApplicationStatus, string> = {
-  pending: "bg-yellow/15 text-ink",
-  approved: "bg-ok/15 text-ink",
-  rejected: "bg-vermilion/15 text-ink",
-};
+const statusVariant = { pending: "outline", approved: "default", rejected: "destructive" } as const satisfies Record<
+  ApplicationStatus,
+  BadgeProps["variant"]
+>;
 
+/** An application's status as a design-system tag (apps/web/DESIGN.md "Components"). */
 export function StatusBadge({ status }: { status: ApplicationStatus }) {
-  return (
-    <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${statusTone[status]}`}>{APPLICATION_STATUS_LABEL[status]}</span>
-  );
+  return <Badge variant={statusVariant[status]}>{APPLICATION_STATUS_LABEL[status]}</Badge>;
 }
 
 /**

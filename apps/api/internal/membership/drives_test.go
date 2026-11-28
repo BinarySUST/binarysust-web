@@ -111,24 +111,25 @@ func TestStatusServesTheFormOptions(t *testing.T) {
 		o.Sessions[0].Label != fmt.Sprintf("%d-%02d", year, (year+1)%100) {
 		t.Fatalf("sessions: %+v", o.Sessions)
 	}
-	// The 27 SUST departments, by school, with the usual short codes.
+	// The 28 SUST departments, by school (or institute), with the usual short codes.
 	bySchool := map[string][]string{}
 	for _, d := range o.Departments {
 		bySchool[d.School] = append(bySchool[d.School], d.Value)
 	}
 	for school, want := range map[string][]string{
-		"Agriculture and Mineral Sciences":       {"FES"},
-		"Applied Sciences and Technology":        {"ARC", "CEP", "CEE", "CSE", "EEE", "FET", "IPE", "MEE", "PME"},
-		"Life Sciences":                          {"BMB", "GEB"},
-		"Management and Business Administration": {"BBA"},
-		"Physical Sciences":                      {"CHE", "GEE", "MAT", "OCG", "PHY", "STA"},
-		"Social Sciences":                        {"ANP", "BNG", "ECO", "ENG", "PSS", "PAD", "SCW", "SOC"},
+		"Agriculture and Mineral Sciences":                      {"FES"},
+		"Applied Sciences and Technology":                       {"ARC", "CEP", "CEE", "CSE", "EEE", "FET", "IPE", "MEE", "PME"},
+		"Life Sciences":                                         {"BMB", "GEB"},
+		"Management and Business Administration":                {"BBA"},
+		"Physical Sciences":                                     {"CHE", "GEE", "MAT", "OCG", "PHY", "STA"},
+		"Social Sciences":                                       {"ANP", "BNG", "ECO", "ENG", "PSS", "PAD", "SCW", "SOC"},
+		"Institute of Information and Communication Technology": {"SWE"},
 	} {
 		if !slices.Equal(bySchool[school], want) {
 			t.Errorf("%s: %v, want %v", school, bySchool[school], want)
 		}
 	}
-	if len(o.Departments) != 27 || len(bySchool) != 6 {
+	if len(o.Departments) != 28 || len(bySchool) != 7 {
 		t.Fatalf("departments: %+v", o.Departments)
 	}
 	if !slices.ContainsFunc(o.Departments, func(d membership.DepartmentOption) bool {

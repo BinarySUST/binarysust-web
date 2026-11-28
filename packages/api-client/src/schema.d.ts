@@ -1222,7 +1222,7 @@ export interface components {
             ids: string[];
         };
         /** @enum {string} */
-        "membership.Department": "FES" | "ARC" | "CEP" | "CEE" | "CSE" | "EEE" | "FET" | "IPE" | "MEE" | "PME" | "BMB" | "GEB" | "BBA" | "CHE" | "GEE" | "MAT" | "OCG" | "PHY" | "STA" | "ANP" | "BNG" | "ECO" | "ENG" | "PSS" | "PAD" | "SCW" | "SOC";
+        "membership.Department": "FES" | "ARC" | "CEP" | "CEE" | "CSE" | "EEE" | "FET" | "IPE" | "MEE" | "PME" | "BMB" | "GEB" | "BBA" | "CHE" | "GEE" | "MAT" | "OCG" | "PHY" | "STA" | "ANP" | "BNG" | "ECO" | "ENG" | "PSS" | "PAD" | "SCW" | "SOC" | "SWE";
         "membership.DepartmentOption": {
             label: string;
             school: string;

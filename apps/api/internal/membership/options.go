@@ -35,10 +35,12 @@ const (
 	schoolManagement  = "Management and Business Administration"
 	schoolPhysical    = "Physical Sciences"
 	schoolSocial      = "Social Sciences"
+	instituteICT      = "Institute of Information and Communication Technology"
 )
 
 // departments are SUST's 27 departments (Wikipedia "Schools and departments", citing SUST
-// University Facts), grouped by school and alphabetical within each.
+// University Facts), grouped by school and alphabetical within each, plus Software Engineering,
+// which IICT runs as an undergraduate department.
 var departments = []DepartmentOption{
 	{"FES", "Forestry and Environmental Science", schoolAgriculture},
 	{"ARC", "Architecture", schoolApplied},
@@ -67,6 +69,7 @@ var departments = []DepartmentOption{
 	{"PAD", "Public Administration", schoolSocial},
 	{"SCW", "Social Work", schoolSocial},
 	{"SOC", "Sociology", schoolSocial},
+	{"SWE", "Software Engineering", instituteICT},
 }
 
 // Enum lists the values.

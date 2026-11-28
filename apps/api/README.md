@@ -59,6 +59,7 @@ internal/<module>/<module>.go, migrations/NNNN_*.sql, *_test.go
   blog          posts, tags, review workflow (Transition)
   talks         talks
   sponsors      sponsors: the smallest module, the one to copy
+  membership    Membership Drives and Applications: /join, review, approve, reject, CSV export
   media         POST /media (purposes); GitHubBucket for production
   site          Snapshot, Build, /site/status, /site/preview
   apidoc        finishes ekman's OpenAPI document: enums, multipart bodies
@@ -103,6 +104,7 @@ as `people.manage`, so editing a roster can never escalate privileges.
 | `people.manage`                  | people_manager                       |
 | `sponsors.manage`                | sponsor_manager                      |
 | `talks.manage`                   | talks_manager                        |
+| `membership.review`              | membership_reviewer                  |
 | `media.upload`                   | every manager role (general uploads) |
 | `roles.manage`                   | admin only (admin holds everything)  |
 
@@ -192,3 +194,6 @@ previous release. Cloudflare Tunnel exposes it as `api.binarysust.org` for the s
 - `Handle` cannot read the request, so a typed route with a multipart body is impossible; `POST /media`
   uses `ekman.Handle` plus a route middleware (`withRequest`) that puts the request in the context, and
   `apidoc` documents the body (`Multipart` interface). `Raw` routes get no request or response schema.
+- A typed route can only answer JSON, so `GET /membership/applications.csv` is a `Raw` route. Raw routes
+  get no query binding, so `listInFrom` (`internal/membership/export.go`) rebinds the list's `ListIn`
+  query parameters by hand and runs its `Validate`: keep it in step with `ListIn` when a filter changes.

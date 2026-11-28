@@ -5,7 +5,7 @@
 Binary SUST needs:
 
 - A public site: a landing page, people and portfolios, committee history, events with RSVP, a blog, advisor and guest talks, and sponsors.
-- One dashboard, where each role (admin, blog editor, event manager, people manager, sponsor manager) sees only its own sections.
+- One dashboard, where each role (admin, blog editor, event manager, people manager, sponsor manager, talks manager, check-in volunteer, membership reviewer) sees only its own sections.
 
 Constraints:
 

@@ -169,28 +169,38 @@ func TestCSVExport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	header := "full_name,email,phone,whatsapp,registration_no,department,session,blood_group,interests,other_interest," +
-		"skills,comments,organising_help,status,rejection_reason,decided_at,applied_at"
+	header := "id,full_name,email,phone,whatsapp,registration_no,department,department_code,session,blood_group,interests," +
+		"other_interest,skills,comments,organising_help,status,rejection_reason,decided_by,decided_at,person_id,applied_at"
 	if len(rows) != 2 || strings.Join(rows[0], ",") != header {
 		t.Fatalf("csv rows: %q", rows)
 	}
+	b := list(t, a, "drive="+d.ID+"&department="+depts[1])[0]
 	session := time.Now().In(people.Dhaka).Year() - 1
 	row := rows[1]
-	want := []string{"Student B", "studentb@example.com", "+8801712345678", "01812345678", "2025331100", depts[1],
-		fmt.Sprintf("%d-%02d", session, (session+1)%100), "O+", "research; open_source", "Robotics", "Go; SQL", "Hi, there",
-		"yes", "pending", "", ""}
+	want := []string{b.ID, "Student B", "studentb@example.com", "+8801712345678", "01812345678", "2025331100",
+		"Architecture", depts[1], fmt.Sprintf("%d-%02d", session, (session+1)%100), "O+", "research; open_source", "Robotics",
+		"Go; SQL", "Hi, there", "yes", "pending", "", "", "", ""}
 	if !slices.Equal(row[:len(want)], want) {
 		t.Errorf("row:\n got %q\nwant %q", row[:len(want)], want)
 	}
-	if _, err := time.Parse(time.RFC3339, row[16]); err != nil {
-		t.Errorf("applied_at %q: %v", row[16], err)
+	if _, err := time.Parse(time.RFC3339, row[20]); err != nil {
+		t.Errorf("applied_at %q: %v", row[20], err)
 	}
 
-	// The whole drive, and formula-looking names are defused.
+	// The whole drive, a decided one, and formula-looking names are defused.
+	first := list(t, a, "drive="+d.ID)[0]
+	if st, code, _ := approve(a, a.Account(t, "reviewer@example.com"), first.ID); st != 200 {
+		t.Fatalf("approve: %d %s", st, code)
+	}
+	approved := detail(t, a, first.ID)
 	r = a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications.csv?drive="+d.ID, nil)
 	rows, _ = csv.NewReader(bytes.NewReader(r.Body())).ReadAll()
-	if len(rows) != 3 || rows[1][0] != "'=HYPERLINK(1)" || rows[1][12] != "no" {
+	if len(rows) != 3 || rows[1][1] != "'=HYPERLINK(1)" || rows[1][14] != "no" || rows[1][6] != "Forestry and Environmental Science" {
 		t.Errorf("all rows: %q", rows)
+	}
+	if got := rows[1]; got[0] != first.ID || got[15] != "approved" || got[17] != "reviewer@example.com" ||
+		got[18] != approved.DecidedAt.Format(time.RFC3339) || got[19] != *approved.PersonID {
+		t.Errorf("decided row: %q", got)
 	}
 	if r := a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications.csv", nil); r.Status() != 422 {
 		t.Errorf("no drive: %d", r.Status())

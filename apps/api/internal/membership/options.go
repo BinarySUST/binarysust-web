@@ -78,6 +78,16 @@ func (Department) Enum() []string {
 	return out
 }
 
+// departmentName is the department's full name, or the code itself for a code no longer listed.
+func departmentName(code Department) string {
+	for _, d := range departments {
+		if d.Value == string(code) {
+			return d.Label
+		}
+	}
+	return string(code)
+}
+
 // Interest is a field of interest from the fixed list.
 type Interest string
 

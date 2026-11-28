@@ -28,15 +28,16 @@ func (s *Service) exportCSV(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Disposition", `attachment; filename="membership-applications.csv"`)
 	w.Header().Set("Cache-Control", "no-store")
 	cw := csv.NewWriter(w)
-	_ = cw.Write([]string{"full_name", "email", "phone", "whatsapp", "registration_no", "department", "session",
-		"blood_group", "interests", "other_interest", "skills", "comments", "organising_help", "status",
-		"rejection_reason", "decided_at", "applied_at"})
+	_ = cw.Write([]string{"id", "full_name", "email", "phone", "whatsapp", "registration_no", "department",
+		"department_code", "session", "blood_group", "interests", "other_interest", "skills", "comments",
+		"organising_help", "status", "rejection_reason", "decided_by", "decided_at", "person_id", "applied_at"})
 	for _, x := range apps {
-		_ = cw.Write([]string{csvSafe(x.FullName), x.Email, x.Phone, deref(x.WhatsApp), x.RegistrationNo,
-			string(x.Department), fmt.Sprintf("%d-%02d", x.Session, (x.Session+1)%100), string(x.BloodGroup),
-			strings.Join(textArray(x.Interests), "; "), csvSafe(x.OtherInterest), csvSafe(strings.Join(x.Skills, "; ")),
-			csvSafe(x.Comments), yesNo(x.OrganisingHelp), string(x.Status), csvSafe(deref(x.RejectionReason)),
-			timeOrEmpty(x.DecidedAt), x.CreatedAt.Format(time.RFC3339)})
+		_ = cw.Write([]string{x.ID, csvSafe(x.FullName), x.Email, x.Phone, deref(x.WhatsApp), x.RegistrationNo,
+			departmentName(x.Department), string(x.Department), fmt.Sprintf("%d-%02d", x.Session, (x.Session+1)%100),
+			string(x.BloodGroup), strings.Join(textArray(x.Interests), "; "), csvSafe(x.OtherInterest),
+			csvSafe(strings.Join(x.Skills, "; ")), csvSafe(x.Comments), yesNo(x.OrganisingHelp), string(x.Status),
+			csvSafe(deref(x.RejectionReason)), csvSafe(deref(x.DecidedBy)), timeOrEmpty(x.DecidedAt), deref(x.PersonID),
+			x.CreatedAt.Format(time.RFC3339)})
 	}
 	cw.Flush()
 }

@@ -1582,7 +1582,8 @@
           "PSS",
           "PAD",
           "SCW",
-          "SOC"
+          "SOC",
+          "SWE"
         ],
         "type": "string"
       },

@@ -37,7 +37,9 @@ export const blankDraft = (): Draft => ({
   organisingHelp: false,
 });
 
-export const LIMITS = { name: 120, email: 254, regNo: 20, otherInterest: 200, skills: 30, skill: 40, comments: 2000 } as const;
+export const LIMITS = { name: 120, email: 254, otherInterest: 200, skills: 30, skill: 40, comments: 2000 } as const;
+
+const REG_NO = /^(\d{10}|\d{12})$/;
 
 const squash = (s: string) => s.trim().split(/\s+/).filter(Boolean).join(" ");
 const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[^\s@<>()",;:]+$/;
@@ -73,17 +75,22 @@ export function validateApplication(d: Draft, options: Options): { body?: Applic
   const whatsapp = normalisePhone(d.whatsapp);
   if (whatsapp.value && !whatsapp.ok) fail("whatsapp", "enter a phone number with 7 to 15 digits");
 
+  const session = Number(d.session);
+  const sessionOK = options.sessions.some((s) => s.year === session);
+
+  // A SUST registration number is the session's start year, a 3-digit department code and a serial, 10 or 12
+  // digits in all. The department code is not checked.
   const registrationNo = normaliseRegistrationNo(d.registrationNo);
   if (!registrationNo) fail("registrationNo", required);
-  else if (!/^[A-Z0-9]+$/.test(registrationNo)) fail("registrationNo", "use letters and digits only");
-  else if (registrationNo.length > LIMITS.regNo) fail("registrationNo", `must be at most ${LIMITS.regNo} characters`);
+  else if (!REG_NO.test(registrationNo)) fail("registrationNo", "use the 10 or 12 digits of your SUST registration number");
+  else if (sessionOK && !registrationNo.startsWith(String(session)))
+    fail("registrationNo", `should start with your session year, ${session}`);
 
   if (!d.department) fail("department", required);
   else if (!options.departments.some((o) => o.value === d.department)) fail("department", "pick a department from the list");
 
-  const session = Number(d.session);
   if (!d.session) fail("session", required);
-  else if (!options.sessions.some((s) => s.year === session)) fail("session", "pick a session from the list");
+  else if (!sessionOK) fail("session", "pick a session from the list");
 
   if (!d.bloodGroup) fail("bloodGroup", required);
   else if (!(options.bloodGroups as string[]).includes(d.bloodGroup)) fail("bloodGroup", "pick a blood group from the list");

@@ -79,7 +79,7 @@ func New(d *db.DB, deps Deps) *Services {
 	s.Blog = blog.New(d, s.Access)
 	s.Talks = talks.New(d, s.People)
 	s.Sponsors = sponsors.New(d)
-	s.Membership = membership.New(d)
+	s.Membership = membership.New(d, s.People, deps.Mail, deps.PublicURL, deps.Logger)
 	s.Media = media.New(deps.Bucket)
 	s.Sources = site.Sources{DB: d, Access: s.Access, People: s.People, Events: s.Events,
 		Blog: s.Blog, Talks: s.Talks, Sponsors: s.Sponsors}

@@ -408,6 +408,20 @@ func (s *Service) IDsByHandle(ctx context.Context, field string, handles []strin
 	return ids, nil
 }
 
+// ByEmails returns the persons with these (lowercase) emails, keyed by email, with their
+// derived status. Emails with no person are absent.
+func (s *Service) ByEmails(ctx context.Context, emails []string) (map[string]Person, error) {
+	out := map[string]Person{}
+	if len(emails) == 0 {
+		return out, nil
+	}
+	ps, err := s.queryPersons(ctx, `WHERE p.email = ANY($2)`, emails)
+	for _, p := range ps {
+		out[*p.Email] = p
+	}
+	return out, err
+}
+
 // ---- helpers ------------------------------------------------------------------------------
 
 func handleOK(h string) bool {

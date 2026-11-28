@@ -9,14 +9,17 @@ import (
 	"database/sql"
 	"embed"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/sakib412/ekman"
 	"github.com/sakib412/ekman/db"
+	"github.com/sakib412/ekman/mail"
 	"github.com/sakib412/ekman/rbac"
 
+	"github.com/BinarySUST/binarysust-web/apps/api/internal/people"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/pg"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/republish"
 )
@@ -29,13 +32,20 @@ const Review rbac.Permission = "members.review"
 
 // Service is the membership module.
 type Service struct {
-	db  *db.DB
-	now func() time.Time
+	db      *db.DB
+	people  *people.Service
+	mail    mail.Sender
+	siteURL string
+	log     *slog.Logger
+	now     func() time.Time
 }
 
-// New returns the membership service.
-func New(d *db.DB) *Service {
-	return &Service{db: d, now: time.Now}
+// New returns the membership service. m may be nil (no decision emails).
+func New(d *db.DB, p *people.Service, m mail.Sender, siteURL string, log *slog.Logger) *Service {
+	if log == nil {
+		log = slog.Default()
+	}
+	return &Service{db: d, people: p, mail: m, siteURL: strings.TrimSuffix(siteURL, "/"), log: log, now: time.Now}
 }
 
 // Module wires membership into the app.
@@ -63,6 +73,8 @@ func (s *Service) Module() ekman.Module {
 			// Review. Applications hold private contact details: reviewers only, never cached.
 			ekman.Handle(r, "GET /membership/applications", ekman.Requires(Review), s.listApplications,
 				ekman.Use(noStore), ekman.Summary("A drive's Membership Applications, oldest first, with filters"))
+			ekman.Handle(r, "GET /membership/applications/{id}", ekman.Requires(Review), s.getApplication,
+				ekman.Use(noStore), ekman.Summary("One Membership Application"))
 		},
 	}
 }

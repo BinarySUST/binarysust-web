@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/membership"
+	"github.com/BinarySUST/binarysust-web/apps/api/internal/people"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/testapp"
 )
 
@@ -80,16 +81,66 @@ func TestReviewNeedsThePermission(t *testing.T) {
 	a := testapp.New(t)
 	d := openDrive(t, a, "2026-27 intake")
 	mustApply(t, a, student(0, nil))
-	_ = list(t, a, "drive="+d.ID)[0].ID
+	id := list(t, a, "drive="+d.ID)[0].ID
 	committee := a.As(a.Account(t, "committee@example.com"), "people.manage", "events.manage")
 	for _, c := range []struct{ method, path string }{
 		{"GET", "/api/v1/membership/applications?drive=" + d.ID},
+		{"GET", "/api/v1/membership/applications/" + id},
 	} {
 		if r := a.Anonymous().Do(c.method, c.path, map[string]string{}); r.Status() != 401 {
 			t.Errorf("anonymous %s %s: %d", c.method, c.path, r.Status())
 		}
 		if r := committee.Do(c.method, c.path, map[string]string{}); r.Status() != 403 {
 			t.Errorf("committee %s %s: %d", c.method, c.path, r.Status())
+		}
+	}
+}
+
+func detail(t *testing.T, a *testapp.App, id string) membership.Application {
+	t.Helper()
+	r := a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications/"+id, nil)
+	if r.Status() != 200 {
+		t.Fatalf("detail %s: %d %s", id, r.Status(), r.Body())
+	}
+	var x membership.Application
+	r.JSON(&x)
+	return x
+}
+
+func TestKnownEmailHint(t *testing.T) {
+	a := testapp.New(t)
+	d := openDrive(t, a, "2026-27 intake")
+	a.Exec(t, `INSERT INTO persons (handle, name, email) VALUES ('rafi', 'Rafi Guest', 'studentb@example.com')`)
+	a.Exec(t, `INSERT INTO persons (handle, name, email, member_since) VALUES ('mitu', 'Mitu Member', 'studentc@example.com', '2025-03-01')`)
+	mustApply(t, a, student(0, nil))
+	mustApply(t, a, student(1, nil))
+	mustApply(t, a, student(2, map[string]any{"email": "StudentC@Example.com"}))
+
+	got := list(t, a, "drive="+d.ID)
+	if len(got) != 3 {
+		t.Fatalf("list: %v", emails(got))
+	}
+	if got[0].KnownPerson != nil {
+		t.Errorf("no match: %+v", got[0].KnownPerson)
+	}
+	if k := got[1].KnownPerson; k == nil || k.Handle != "rafi" || k.Name != "Rafi Guest" || k.Status != people.StatusGuest || k.MemberSince != nil {
+		t.Errorf("guest: %+v", k)
+	}
+	if k := got[2].KnownPerson; k == nil || k.Handle != "mitu" || k.Status != people.StatusMember || k.MemberSince == nil || *k.MemberSince != "2025-03-01" {
+		t.Errorf("member: %+v", k)
+	}
+
+	// The detail shows the same application and hint.
+	x := detail(t, a, got[2].ID)
+	if x.ID != got[2].ID || x.Email != "studentc@example.com" || x.Phone == "" || x.KnownPerson == nil || x.KnownPerson.Status != people.StatusMember {
+		t.Errorf("detail: %+v", x)
+	}
+	if x := detail(t, a, got[0].ID); x.KnownPerson != nil {
+		t.Errorf("detail without a match: %+v", x.KnownPerson)
+	}
+	for _, id := range []string{"not-an-id", "00000000-0000-0000-0000-000000000000"} {
+		if r := a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/applications/"+id, nil); r.Status() != 404 {
+			t.Errorf("unknown %s: %d", id, r.Status())
 		}
 	}
 }

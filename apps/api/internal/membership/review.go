@@ -8,6 +8,7 @@ import (
 
 	"github.com/sakib412/ekman"
 
+	"github.com/BinarySUST/binarysust-web/apps/api/internal/people"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/pg"
 )
 
@@ -45,6 +46,18 @@ type Application struct {
 	RejectionReason *string           `json:"rejectionReason"`
 	DecidedAt       *time.Time        `json:"decidedAt"`
 	CreatedAt       time.Time         `json:"createdAt"`
+	// KnownPerson is the existing Person with this email, or null: approval updates that Person
+	// instead of creating one. Computed when read; reviewers only.
+	KnownPerson *KnownPerson `json:"knownPerson"`
+}
+
+// KnownPerson is the known-email hint: who the application's email already belongs to.
+type KnownPerson struct {
+	ID          string        `json:"id"`
+	Handle      string        `json:"handle"`
+	Name        string        `json:"name"`
+	Status      people.Status `json:"status"`      // derived today
+	MemberSince *string       `json:"memberSince"` // YYYY-MM-DD, the membership start
 }
 
 const applicationCols = `a.id, a.drive_id, a.full_name, a.email, a.phone, a.whatsapp, a.registration_no, a.department,
@@ -132,7 +145,47 @@ func (s *Service) queryApplications(ctx context.Context, where string, args ...a
 		}
 		out = append(out, x)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return out, s.addKnownPersons(ctx, out)
+}
+
+// addKnownPersons fills in the known-email hint.
+func (s *Service) addKnownPersons(ctx context.Context, apps []Application) error {
+	emails := make([]string, 0, len(apps))
+	for _, x := range apps {
+		emails = append(emails, x.Email)
+	}
+	known, err := s.people.ByEmails(ctx, emails)
+	if err != nil {
+		return err
+	}
+	for i, x := range apps {
+		if p, ok := known[x.Email]; ok {
+			apps[i].KnownPerson = &KnownPerson{ID: p.ID, Handle: p.Handle, Name: p.Name, Status: p.Status, MemberSince: p.MemberSince}
+		}
+	}
+	return nil
+}
+
+// application returns one application, or a 404.
+func (s *Service) application(ctx context.Context, id string) (Application, error) {
+	if !pg.ValidID(id) {
+		return Application{}, pg.NotFound("application")
+	}
+	apps, err := s.queryApplications(ctx, `a.id = $1`, id)
+	if err != nil {
+		return Application{}, err
+	}
+	if len(apps) == 0 {
+		return Application{}, pg.NotFound("application")
+	}
+	return apps[0], nil
+}
+
+func (s *Service) getApplication(ctx context.Context, _ ekman.Caller, in *IDIn) (Application, error) {
+	return s.application(ctx, in.ID)
 }
 
 func (s *Service) listApplications(ctx context.Context, _ ekman.Caller, in *ListIn) ([]Application, error) {

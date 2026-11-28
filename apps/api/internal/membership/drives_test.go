@@ -111,7 +111,27 @@ func TestStatusServesTheFormOptions(t *testing.T) {
 		o.Sessions[0].Label != fmt.Sprintf("%d-%02d", year, (year+1)%100) {
 		t.Fatalf("sessions: %+v", o.Sessions)
 	}
-	if !slices.ContainsFunc(o.Departments, func(d membership.Option) bool {
+	// The 27 SUST departments, by school, with the usual short codes.
+	bySchool := map[string][]string{}
+	for _, d := range o.Departments {
+		bySchool[d.School] = append(bySchool[d.School], d.Value)
+	}
+	for school, want := range map[string][]string{
+		"Agriculture and Mineral Sciences":       {"FES"},
+		"Applied Sciences and Technology":        {"ARC", "CEP", "CEE", "CSE", "EEE", "FET", "IPE", "MEE", "PME"},
+		"Life Sciences":                          {"BMB", "GEB"},
+		"Management and Business Administration": {"BBA"},
+		"Physical Sciences":                      {"CHE", "GEE", "MAT", "OCG", "PHY", "STA"},
+		"Social Sciences":                        {"ANP", "BNG", "ECO", "ENG", "PSS", "PAD", "SCW", "SOC"},
+	} {
+		if !slices.Equal(bySchool[school], want) {
+			t.Errorf("%s: %v, want %v", school, bySchool[school], want)
+		}
+	}
+	if len(o.Departments) != 27 || len(bySchool) != 6 {
+		t.Fatalf("departments: %+v", o.Departments)
+	}
+	if !slices.ContainsFunc(o.Departments, func(d membership.DepartmentOption) bool {
 		return d.Value == "CSE" && d.Label == "Computer Science and Engineering"
 	}) {
 		t.Fatalf("departments: %+v", o.Departments)

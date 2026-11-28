@@ -7,6 +7,7 @@ import { Icon } from "~/components/Icon";
 import { type Schemas, api, unwrap } from "@binarysust/api-client";
 import { type Affiliation, AFFILIATIONS as AFFILIATION_VALUES, PERSON_STATUSES, oneOf } from "@binarysust/api-client";
 import { ImageField } from "~/features/media/components/MediaUpload";
+import { PRIVATE_FIELDS, PrivateContactFields } from "./PrivateContactFields";
 import type { SectionProps } from "~/dashboard/sections";
 import {
   BackLink,
@@ -121,6 +122,10 @@ const blank: PersonIn = {
   batch: null,
   memberSince: null,
   graduatedOn: null,
+  phone: null,
+  whatsapp: null,
+  registrationNo: null,
+  bloodGroup: null,
 };
 
 const toIn = ({ id: _i, status: _s, updatedAt: _u, ...rest }: Person): PersonIn => rest;
@@ -218,6 +223,14 @@ function PersonForm({ id, initial, status }: { id: string | null; initial: Perso
         <div className="sm:col-span-2">
           <ImageField label="Photo" purpose="avatar" value={f.avatarUrl} onChange={(v) => set("avatarUrl", v)} error={fe.avatarUrl} />
         </div>
+        <PrivateContactFields
+          value={f}
+          onChange={(patch) => {
+            setF((x) => ({ ...x, ...patch }));
+            save.reset();
+          }}
+          errors={fe}
+        />
         <label className="flex items-center gap-3 sm:col-span-2">
           <Checkbox className="size-5" checked={f.listed} onCheckedChange={(checked) => set("listed", checked)} />
           Listed in the public directory
@@ -228,7 +241,19 @@ function PersonForm({ id, initial, status }: { id: string | null; initial: Perso
         error={save.error}
         success={save.isSuccess}
         label={id ? "Save changes" : "Add person"}
-        shown={["name", "handle", "email", "affiliation", "department", "batch", "memberSince", "graduatedOn", "headline", "avatarUrl"]}
+        shown={[
+          "name",
+          "handle",
+          "email",
+          "affiliation",
+          "department",
+          "batch",
+          "memberSince",
+          "graduatedOn",
+          "headline",
+          "avatarUrl",
+          ...PRIVATE_FIELDS,
+        ]}
       >
         {id && (
           <span className="ml-auto">

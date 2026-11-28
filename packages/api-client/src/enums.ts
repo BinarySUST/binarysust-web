@@ -8,6 +8,7 @@ type S = components["schemas"];
 
 export type PersonStatus = S["people.Status"];
 export type Affiliation = S["people.Affiliation"];
+export type BloodGroup = S["people.BloodGroup"];
 export type PositionCategory = S["people.Category"];
 export type PositionGroup = S["people.Group"];
 export type SocialKind = S["people.SocialKind"];
@@ -29,6 +30,7 @@ const exhaustive =
 
 export const PERSON_STATUSES = exhaustive<PersonStatus>()(["committee", "advisor", "member", "alumni", "guest"]);
 export const AFFILIATIONS = exhaustive<Affiliation>()(["student", "faculty", "guest"]);
+export const BLOOD_GROUPS = exhaustive<BloodGroup>()(["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]);
 export const POSITION_CATEGORIES = exhaustive<PositionCategory>()(["executive", "advisor"]);
 export const POSITION_GROUPS = exhaustive<PositionGroup>()(["patron", "adviser", "leadership", "secretary", "assistant", "member"]);
 export const SOCIAL_KINDS = exhaustive<SocialKind>()(["github", "linkedin", "x", "website", "codeforces", "leetcode", "other"]);

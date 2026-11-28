@@ -1757,6 +1757,19 @@
         ],
         "type": "string"
       },
+      "people.BloodGroup": {
+        "enum": [
+          "A+",
+          "A-",
+          "B+",
+          "B-",
+          "AB+",
+          "AB-",
+          "O+",
+          "O-"
+        ],
+        "type": "string"
+      },
       "people.Category": {
         "enum": [
           "executive",
@@ -1811,6 +1824,16 @@
               "null"
             ]
           },
+          "bloodGroup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/people.BloodGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "department": {
             "type": "string"
           },
@@ -1847,12 +1870,30 @@
           "name": {
             "type": "string"
           },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registrationNo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "status": {
             "$ref": "#/components/schemas/people.Status"
           },
           "updatedAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "whatsapp": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1869,6 +1910,10 @@
           "batch",
           "memberSince",
           "graduatedOn",
+          "phone",
+          "whatsapp",
+          "registrationNo",
+          "bloodGroup",
           "updatedAt"
         ],
         "type": "object"
@@ -1889,6 +1934,16 @@
             "type": [
               "integer",
               "null"
+            ]
+          },
+          "bloodGroup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/people.BloodGroup"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "department": {
@@ -1923,6 +1978,24 @@
           },
           "name": {
             "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registrationNo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "whatsapp": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -1936,7 +2009,11 @@
           "department",
           "batch",
           "memberSince",
-          "graduatedOn"
+          "graduatedOn",
+          "phone",
+          "whatsapp",
+          "registrationNo",
+          "bloodGroup"
         ],
         "type": "object"
       },
@@ -2018,6 +2095,16 @@
               "null"
             ]
           },
+          "bloodGroup": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/people.BloodGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "department": {
             "type": "string"
           },
@@ -2050,6 +2137,24 @@
           },
           "name": {
             "type": "string"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "registrationNo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "whatsapp": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2063,7 +2168,11 @@
           "department",
           "batch",
           "memberSince",
-          "graduatedOn"
+          "graduatedOn",
+          "phone",
+          "whatsapp",
+          "registrationNo",
+          "bloodGroup"
         ],
         "type": "object"
       },

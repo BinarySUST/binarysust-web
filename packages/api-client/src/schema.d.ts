@@ -1238,6 +1238,8 @@ export interface components {
         /** @enum {string} */
         "people.Affiliation": "student" | "faculty" | "guest";
         /** @enum {string} */
+        "people.BloodGroup": "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
+        /** @enum {string} */
         "people.Category": "executive" | "advisor";
         "people.Committee": {
             seats: components["schemas"]["people.Seat"][];
@@ -1250,6 +1252,7 @@ export interface components {
             avatarUrl: string | null;
             /** Format: int64 */
             batch: number | null;
+            bloodGroup: components["schemas"]["people.BloodGroup"] | null;
             department: string;
             email: string | null;
             graduatedOn: string | null;
@@ -1259,15 +1262,19 @@ export interface components {
             listed: boolean;
             memberSince: string | null;
             name: string;
+            phone: string | null;
+            registrationNo: string | null;
             status: components["schemas"]["people.Status"];
             /** Format: date-time */
             updatedAt: string;
+            whatsapp: string | null;
         };
         "people.PersonIn": {
             affiliation: components["schemas"]["people.Affiliation"];
             avatarUrl: string | null;
             /** Format: int64 */
             batch: number | null;
+            bloodGroup: components["schemas"]["people.BloodGroup"] | null;
             department: string;
             email: string | null;
             graduatedOn: string | null;
@@ -1276,6 +1283,9 @@ export interface components {
             listed: boolean;
             memberSince: string | null;
             name: string;
+            phone: string | null;
+            registrationNo: string | null;
+            whatsapp: string | null;
         };
         "people.PersonRef": {
             avatarUrl: string | null;
@@ -1296,6 +1306,7 @@ export interface components {
             avatarUrl: string | null;
             /** Format: int64 */
             batch: number | null;
+            bloodGroup: components["schemas"]["people.BloodGroup"] | null;
             department: string;
             email: string | null;
             graduatedOn: string | null;
@@ -1304,6 +1315,9 @@ export interface components {
             listed: boolean;
             memberSince: string | null;
             name: string;
+            phone: string | null;
+            registrationNo: string | null;
+            whatsapp: string | null;
         };
         "people.Portfolio": {
             achievements: components["schemas"]["people.Achievement"][];

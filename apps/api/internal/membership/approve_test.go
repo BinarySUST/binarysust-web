@@ -390,3 +390,21 @@ func TestApprovedHandlesAreUnique(t *testing.T) {
 		t.Errorf("a name with no Latin letters uses the email: %q", p.Handle)
 	}
 }
+
+func TestBulkApproveTakesAtMost90(t *testing.T) {
+	a := testapp.New(t)
+	openDrive(t, a, "2026-27 intake")
+	ids := make([]string, 91)
+	for i := range ids {
+		ids[i] = "00000000-0000-0000-0000-000000000000"
+	}
+	reviewer := a.Account(t, "reviewer@example.com")
+	r := a.As(reviewer, membership.Review).Do("POST", "/api/v1/membership/applications/approve", map[string]any{"ids": ids})
+	if r.Status() != 422 || !strings.Contains(string(r.Body()), "at most 90") {
+		t.Fatalf("91 ids: %d %s", r.Status(), r.Body())
+	}
+	r = a.As(reviewer, membership.Review).Do("POST", "/api/v1/membership/applications/approve", map[string]any{"ids": ids[:90]})
+	if r.Status() != 200 {
+		t.Fatalf("90 ids: %d %s", r.Status(), r.Body())
+	}
+}

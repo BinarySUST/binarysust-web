@@ -19,10 +19,7 @@ type Enrolment struct {
 	Department     string
 	Batch          int // session start year
 	Skills         []string
-	Phone          string
-	WhatsApp       *string
-	RegistrationNo string
-	BloodGroup     BloodGroup
+	PrivateContact // copied to the Person; a nil one keeps theirs
 }
 
 // Enrol makes the Person with e's email a Member, creating them if needed, and returns their id.
@@ -32,8 +29,8 @@ type Enrolment struct {
 //     until they sign in and opt in.
 //   - Membership starts today, unless it already started earlier (it is never moved).
 //   - Name, department and batch are taken from e; skills are merged; the private contact
-//     fields are copied (WhatsApp only when given). The affiliation becomes student, and a
-//     graduation date is cleared: the application says they are a current student.
+//     fields are copied when given. The affiliation becomes student, and a graduation date
+//     is cleared: the application says they are a current student.
 func (s *Service) Enrol(ctx context.Context, e Enrolment) (string, error) {
 	today := Today(s.now())
 	// Two approvals at once can race to create the same email (or handle): the insert that loses
@@ -53,7 +50,8 @@ func (s *Service) Enrol(ctx context.Context, e Enrolment) (string, error) {
 			_, err = s.db.Q(ctx).ExecContext(ctx, `
 				UPDATE persons SET name = $2, department = $3, batch = $4, skills = $5, affiliation = 'student', graduated_on = NULL,
 				       member_since = CASE WHEN member_since IS NULL OR member_since > $6 THEN $6 ELSE member_since END,
-				       phone = $7, whatsapp = coalesce($8, whatsapp), registration_no = $9, blood_group = $10, updated_at = now()
+				       phone = coalesce($7, phone), whatsapp = coalesce($8, whatsapp), registration_no = coalesce($9, registration_no),
+				       blood_group = coalesce($10, blood_group), updated_at = now()
 				 WHERE id = $1`,
 				id, e.Name, e.Department, e.Batch, mergeSkills(skills, e.Skills), today, e.Phone, e.WhatsApp,
 				e.RegistrationNo, e.BloodGroup)

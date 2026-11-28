@@ -1166,7 +1166,7 @@ export interface components {
         /** @enum {string} */
         "media.PurposeName": "avatar" | "cv" | "event" | "file" | "logo" | "post" | "talk";
         "membership.Application": {
-            bloodGroup: components["schemas"]["people.BloodGroup"];
+            bloodGroup: components["schemas"]["people.BloodGroup"] | null;
             comments: string;
             /** Format: date-time */
             createdAt: string;
@@ -1183,8 +1183,8 @@ export interface components {
             organisingHelp: boolean;
             otherInterest: string;
             personId: string | null;
-            phone: string;
-            registrationNo: string;
+            phone: string | null;
+            registrationNo: string | null;
             rejectionReason: string | null;
             /** Format: int64 */
             session: number;
@@ -1193,7 +1193,7 @@ export interface components {
             whatsapp: string | null;
         };
         "membership.ApplicationIn": {
-            bloodGroup: components["schemas"]["people.BloodGroup"];
+            bloodGroup: components["schemas"]["people.BloodGroup"] | null;
             comments?: string;
             department: components["schemas"]["membership.Department"];
             email: string;
@@ -1201,12 +1201,12 @@ export interface components {
             interests: components["schemas"]["membership.Interest"][];
             organisingHelp: boolean;
             otherInterest?: string;
-            phone: string;
-            registrationNo: string;
+            phone: string | null;
+            registrationNo: string | null;
             /** Format: int64 */
             session: number;
             skills?: string[];
-            whatsapp?: string | null;
+            whatsapp: string | null;
         };
         /** @enum {string} */
         "membership.ApplicationStatus": "pending" | "approved" | "rejected";

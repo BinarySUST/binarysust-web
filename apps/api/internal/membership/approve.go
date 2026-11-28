@@ -30,32 +30,25 @@ func (s *Service) approveOne(ctx context.Context, c ekman.Caller, id string) (Ap
 	}
 	var out Application
 	err := s.db.Tx(ctx, func(ctx context.Context) error {
-		var (
-			e        people.Enrolment
-			status   ApplicationStatus
-			label    string
-			blood    string
-			regNo    string
-			phone    string
-			whatsApp *string
-			skills   []string
-		)
+		var label string
 		err := s.db.Q(ctx).QueryRowContext(ctx, `
-			SELECT a.status, a.email, a.full_name, a.department, a.session_year, a.skills, a.phone, a.whatsapp,
-			       a.registration_no, a.blood_group, d.label
-			  FROM membership_applications a JOIN membership_drives d ON d.id = a.drive_id
-			 WHERE a.id = $1 FOR UPDATE OF a`, id).
-			Scan(&status, &e.Email, &e.Name, &e.Department, &e.Batch, pg.Array(&skills), &phone, &whatsApp, &regNo, &blood, &label)
+			SELECT d.label FROM membership_applications a JOIN membership_drives d ON d.id = a.drive_id
+			 WHERE a.id = $1 FOR UPDATE OF a`, id).Scan(&label)
 		if errors.Is(err, sql.ErrNoRows) {
 			return pg.NotFound("application")
 		}
 		if err != nil {
 			return err
 		}
-		if status != Pending {
+		x, err := s.application(ctx, id)
+		if err != nil {
+			return err
+		}
+		if x.Status != Pending {
 			return errDecided()
 		}
-		e.Skills, e.Phone, e.WhatsApp, e.RegistrationNo, e.BloodGroup = skills, phone, whatsApp, regNo, people.BloodGroup(blood)
+		e := people.Enrolment{Email: x.Email, Name: x.FullName, Department: string(x.Department), Batch: x.Session,
+			Skills: x.Skills, PrivateContact: x.PrivateContact}
 		personID, err := s.people.Enrol(ctx, e)
 		if err != nil {
 			return err

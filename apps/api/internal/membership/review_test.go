@@ -67,9 +67,9 @@ func TestReviewListShowsADrivesApplications(t *testing.T) {
 		t.Fatalf("drive list: %v", emails(got))
 	}
 	x := got[0]
-	if x.ID == "" || x.DriveID != d.ID || x.FullName != "Student B" || x.Phone != "+8801712345678" ||
-		x.WhatsApp == nil || *x.WhatsApp != "01812345678" || x.RegistrationNo != "2025331100" ||
-		x.Department != "CSE" || x.BloodGroup != "O+" || len(x.Interests) != 2 || x.OtherInterest != "Robotics" ||
+	if x.ID == "" || x.DriveID != d.ID || x.FullName != "Student B" || x.Phone == nil || *x.Phone != "+8801712345678" ||
+		x.WhatsApp == nil || *x.WhatsApp != "01812345678" || x.RegistrationNo == nil || *x.RegistrationNo != "2025331100" ||
+		x.Department != "CSE" || x.BloodGroup == nil || *x.BloodGroup != "O+" || len(x.Interests) != 2 || x.OtherInterest != "Robotics" ||
 		len(x.Skills) != 2 || x.Comments != "Looking forward to it." || !x.OrganisingHelp ||
 		x.Status != membership.Pending || x.RejectionReason != nil || x.DecidedAt != nil || x.CreatedAt.IsZero() {
 		t.Fatalf("application fields: %+v", x)
@@ -139,7 +139,7 @@ func TestKnownEmailHint(t *testing.T) {
 
 	// The detail shows the same application and hint.
 	x := detail(t, a, got[2].ID)
-	if x.ID != got[2].ID || x.Email != "studentc@example.com" || x.Phone == "" || x.KnownPerson == nil || x.KnownPerson.Status != people.StatusMember {
+	if x.ID != got[2].ID || x.Email != "studentc@example.com" || x.Phone == nil || x.KnownPerson == nil || x.KnownPerson.Status != people.StatusMember {
 		t.Errorf("detail: %+v", x)
 	}
 	if x := detail(t, a, got[0].ID); x.KnownPerson != nil {

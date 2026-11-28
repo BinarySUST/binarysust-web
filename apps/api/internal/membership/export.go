@@ -32,9 +32,9 @@ func (s *Service) exportCSV(w http.ResponseWriter, r *http.Request) {
 		"department_code", "session", "blood_group", "interests", "other_interest", "skills", "comments",
 		"organising_help", "status", "rejection_reason", "decided_by", "decided_at", "person_id", "applied_at"})
 	for _, x := range apps {
-		_ = cw.Write([]string{x.ID, csvSafe(x.FullName), x.Email, x.Phone, deref(x.WhatsApp), x.RegistrationNo,
+		_ = cw.Write([]string{x.ID, csvSafe(x.FullName), x.Email, deref(x.Phone), deref(x.WhatsApp), deref(x.RegistrationNo),
 			departmentName(x.Department), string(x.Department), fmt.Sprintf("%d-%02d", x.Session, (x.Session+1)%100),
-			string(x.BloodGroup), strings.Join(textArray(x.Interests), "; "), csvSafe(x.OtherInterest),
+			deref(x.BloodGroup), strings.Join(textArray(x.Interests), "; "), csvSafe(x.OtherInterest),
 			csvSafe(strings.Join(x.Skills, "; ")), csvSafe(x.Comments), yesNo(x.OrganisingHelp), string(x.Status),
 			csvSafe(deref(x.RejectionReason)), csvSafe(deref(x.DecidedBy)), timeOrEmpty(x.DecidedAt), deref(x.PersonID),
 			x.CreatedAt.Format(time.RFC3339)})
@@ -76,11 +76,11 @@ func csvSafe(s string) string {
 	return s
 }
 
-func deref(s *string) string {
+func deref[T ~string](s *T) string {
 	if s == nil {
 		return ""
 	}
-	return *s
+	return string(*s)
 }
 
 func yesNo(b bool) string {

@@ -99,24 +99,20 @@ type PersonRow struct {
 
 // Person is the manager's view of a person (identity fields; the portfolio is the owner's).
 type Person struct {
-	ID          string      `json:"id"`
-	Handle      string      `json:"handle"`
-	Name        string      `json:"name"`
-	Email       *string     `json:"email"`
-	Affiliation Affiliation `json:"affiliation"`
-	Status      Status      `json:"status"`
-	Listed      bool        `json:"listed"`
-	AvatarURL   *string     `json:"avatarUrl"`
-	Headline    string      `json:"headline"`
-	Department  string      `json:"department"`
-	Batch       *int        `json:"batch"`
-	MemberSince *string     `json:"memberSince"` // YYYY-MM-DD
-	GraduatedOn *string     `json:"graduatedOn"` // YYYY-MM-DD
-	// Private contact details: people managers only, never published.
-	Phone          *string     `json:"phone"`
-	WhatsApp       *string     `json:"whatsapp"`
-	RegistrationNo *string     `json:"registrationNo"` // normalised: digits and capitals only
-	BloodGroup     *BloodGroup `json:"bloodGroup"`
+	ID             string      `json:"id"`
+	Handle         string      `json:"handle"`
+	Name           string      `json:"name"`
+	Email          *string     `json:"email"`
+	Affiliation    Affiliation `json:"affiliation"`
+	Status         Status      `json:"status"`
+	Listed         bool        `json:"listed"`
+	AvatarURL      *string     `json:"avatarUrl"`
+	Headline       string      `json:"headline"`
+	Department     string      `json:"department"`
+	Batch          *int        `json:"batch"`
+	MemberSince    *string     `json:"memberSince"` // YYYY-MM-DD
+	GraduatedOn    *string     `json:"graduatedOn"` // YYYY-MM-DD
+	PrivateContact             // people managers only, never published
 	UpdatedAt      time.Time   `json:"updatedAt"`
 }
 
@@ -208,22 +204,18 @@ func (s *Service) listPeople(ctx context.Context, _ ekman.Caller, _ *struct{}) (
 
 // PersonIn creates or updates a person's identity fields.
 type PersonIn struct {
-	Handle      string      `json:"handle"`
-	Name        string      `json:"name"`
-	Email       *string     `json:"email"`
-	Affiliation Affiliation `json:"affiliation"`
-	Listed      bool        `json:"listed"`
-	AvatarURL   *string     `json:"avatarUrl"`
-	Headline    string      `json:"headline"`
-	Department  string      `json:"department"`
-	Batch       *int        `json:"batch"`
-	MemberSince *string     `json:"memberSince"`
-	GraduatedOn *string     `json:"graduatedOn"`
-	// Private contact details; blank or null means none.
-	Phone          *string     `json:"phone"`
-	WhatsApp       *string     `json:"whatsapp"`
-	RegistrationNo *string     `json:"registrationNo"`
-	BloodGroup     *BloodGroup `json:"bloodGroup"`
+	Handle         string      `json:"handle"`
+	Name           string      `json:"name"`
+	Email          *string     `json:"email"`
+	Affiliation    Affiliation `json:"affiliation"`
+	Listed         bool        `json:"listed"`
+	AvatarURL      *string     `json:"avatarUrl"`
+	Headline       string      `json:"headline"`
+	Department     string      `json:"department"`
+	Batch          *int        `json:"batch"`
+	MemberSince    *string     `json:"memberSince"`
+	GraduatedOn    *string     `json:"graduatedOn"`
+	PrivateContact             // blank or null means none
 }
 
 // Validate implements ekman.Validator.
@@ -251,7 +243,7 @@ func (in *PersonIn) Validate(v *ekman.Validation) {
 	v.Check(in.Batch == nil || (*in.Batch >= 1990 && *in.Batch <= 2100), "batch", "must be a year")
 	optDate(v, "memberSince", in.MemberSince)
 	optDate(v, "graduatedOn", in.GraduatedOn)
-	privateIn(v, &in.Phone, &in.WhatsApp, &in.RegistrationNo, &in.BloodGroup)
+	in.normaliseLoose(v)
 }
 
 func (s *Service) createPerson(ctx context.Context, _ ekman.Caller, in *PersonIn) (Person, error) {

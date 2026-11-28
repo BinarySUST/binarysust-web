@@ -27,27 +27,24 @@ func (ApplicationStatus) Enum() []string { return []string{"pending", "approved"
 
 // Application is a Membership Application as a reviewer sees it.
 type Application struct {
-	ID              string            `json:"id"`
-	DriveID         string            `json:"driveId"`
-	FullName        string            `json:"fullName"`
-	Email           string            `json:"email"`
-	Phone           string            `json:"phone"`
-	WhatsApp        *string           `json:"whatsapp"`
-	RegistrationNo  string            `json:"registrationNo"`
-	Department      Department        `json:"department"`
-	Session         int               `json:"session"` // start year: 2026 is "2026-27"
-	BloodGroup      people.BloodGroup `json:"bloodGroup"`
-	Interests       []Interest        `json:"interests"`
-	OtherInterest   string            `json:"otherInterest"`
-	Skills          []string          `json:"skills"`
-	Comments        string            `json:"comments"`
-	OrganisingHelp  bool              `json:"organisingHelp"`
-	Status          ApplicationStatus `json:"status"`
-	RejectionReason *string           `json:"rejectionReason"`
-	DecidedAt       *time.Time        `json:"decidedAt"`
-	DecidedBy       *string           `json:"decidedBy"` // the deciding account's name, or its email
-	PersonID        *string           `json:"personId"`  // the Person an approval made or updated
-	CreatedAt       time.Time         `json:"createdAt"`
+	ID                    string            `json:"id"`
+	DriveID               string            `json:"driveId"`
+	FullName              string            `json:"fullName"`
+	Email                 string            `json:"email"`
+	people.PrivateContact                   // phone, registration number and blood group are always set
+	Department            Department        `json:"department"`
+	Session               int               `json:"session"` // start year: 2026 is "2026-27"
+	Interests             []Interest        `json:"interests"`
+	OtherInterest         string            `json:"otherInterest"`
+	Skills                []string          `json:"skills"`
+	Comments              string            `json:"comments"`
+	OrganisingHelp        bool              `json:"organisingHelp"`
+	Status                ApplicationStatus `json:"status"`
+	RejectionReason       *string           `json:"rejectionReason"`
+	DecidedAt             *time.Time        `json:"decidedAt"`
+	DecidedBy             *string           `json:"decidedBy"` // the deciding account's name, or its email
+	PersonID              *string           `json:"personId"`  // the Person an approval made or updated
+	CreatedAt             time.Time         `json:"createdAt"`
 	// KnownPerson is the existing Person with this email, or null: approval updates that Person
 	// instead of creating one. Computed when read; reviewers only.
 	KnownPerson *KnownPerson `json:"knownPerson"`

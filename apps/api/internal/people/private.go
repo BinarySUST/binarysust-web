@@ -10,6 +10,15 @@ import (
 // Private contact details (phone, WhatsApp, registration number, blood group) are kept like
 // email: people managers see and edit them in the dashboard, and no public query selects them.
 
+// PrivateContact is the private contact details, kept together wherever they travel: a Person,
+// the people editor's input, an Enrolment and a Membership Application. Null means none.
+type PrivateContact struct {
+	Phone          *string     `json:"phone"`
+	WhatsApp       *string     `json:"whatsapp"`
+	RegistrationNo *string     `json:"registrationNo"` // normalised: no spaces or dashes, letters upper-cased
+	BloodGroup     *BloodGroup `json:"bloodGroup"`
+}
+
 // BloodGroup is one of the eight ABO/Rh groups.
 type BloodGroup string
 
@@ -48,9 +57,12 @@ func NormaliseRegistrationNo(s string) string {
 // digits and capitals once normalised. Applications check the current SUST format.
 var personRegNoRE = regexp.MustCompile(`^[0-9A-Z]{6,20}$`)
 
-// privateIn normalises the private fields in place; blank means none.
-func privateIn(v *ekman.Validation, phone, whatsapp, regNo **string, blood **BloodGroup) {
-	for field, p := range map[string]**string{"phone": phone, "whatsapp": whatsapp} {
+// Normalise cleans the details in place, so blank means none (nil), and records malformed
+// phone numbers and blood groups in v. It checks only the phone formats and the blood group;
+// the registration number's rules differ (a Person's are loose, see normaliseLoose; an
+// application checks the current SUST format), so callers check it.
+func (c *PrivateContact) Normalise(v *ekman.Validation) {
+	for field, p := range map[string]**string{"phone": &c.Phone, "whatsapp": &c.WhatsApp} {
 		if *p == nil {
 			continue
 		}
@@ -62,20 +74,26 @@ func privateIn(v *ekman.Validation, phone, whatsapp, regNo **string, blood **Blo
 		v.Check(ok, field, "enter a phone number with 7 to 15 digits")
 		*p = &n
 	}
-	if *regNo != nil {
-		n := NormaliseRegistrationNo(**regNo)
+	if c.RegistrationNo != nil {
+		n := NormaliseRegistrationNo(*c.RegistrationNo)
+		c.RegistrationNo = &n
 		if n == "" {
-			*regNo = nil
-		} else {
-			v.Check(personRegNoRE.MatchString(n), "registrationNo", "use the digits of the SUST registration number")
-			*regNo = &n
+			c.RegistrationNo = nil
 		}
 	}
-	if *blood != nil {
-		if **blood == "" {
-			*blood = nil
+	if c.BloodGroup != nil {
+		if *c.BloodGroup == "" {
+			c.BloodGroup = nil
 		} else {
-			v.OneOf("bloodGroup", string(**blood), BloodGroup("").Enum()...)
+			v.OneOf("bloodGroup", string(*c.BloodGroup), BloodGroup("").Enum()...)
 		}
+	}
+}
+
+// normaliseLoose is Normalise with a Person's loose registration number check.
+func (c *PrivateContact) normaliseLoose(v *ekman.Validation) {
+	c.Normalise(v)
+	if c.RegistrationNo != nil {
+		v.Check(personRegNoRE.MatchString(*c.RegistrationNo), "registrationNo", "use the digits of the SUST registration number")
 	}
 }

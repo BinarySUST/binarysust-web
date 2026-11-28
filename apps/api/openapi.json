@@ -1278,7 +1278,14 @@
       "membership.Application": {
         "properties": {
           "bloodGroup": {
-            "$ref": "#/components/schemas/people.BloodGroup"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/people.BloodGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "comments": {
             "type": "string"
@@ -1344,10 +1351,16 @@
             ]
           },
           "phone": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "registrationNo": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "rejectionReason": {
             "type": [
@@ -1383,9 +1396,9 @@
           "phone",
           "whatsapp",
           "registrationNo",
+          "bloodGroup",
           "department",
           "session",
-          "bloodGroup",
           "interests",
           "otherInterest",
           "skills",
@@ -1404,7 +1417,14 @@
       "membership.ApplicationIn": {
         "properties": {
           "bloodGroup": {
-            "$ref": "#/components/schemas/people.BloodGroup"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/people.BloodGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "comments": {
             "type": "string"
@@ -1431,10 +1451,16 @@
             "type": "string"
           },
           "phone": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "registrationNo": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "session": {
             "format": "int64",
@@ -1457,10 +1483,11 @@
           "fullName",
           "email",
           "phone",
+          "whatsapp",
           "registrationNo",
+          "bloodGroup",
           "department",
           "session",
-          "bloodGroup",
           "interests",
           "organisingHelp"
         ],

@@ -19,19 +19,17 @@ import (
 
 // ApplicationIn is what an Applicant sends from the public /join form.
 type ApplicationIn struct {
-	FullName       string            `json:"fullName"`
-	Email          string            `json:"email"`
-	Phone          string            `json:"phone"`
-	WhatsApp       *string           `json:"whatsapp,omitempty"`
-	RegistrationNo string            `json:"registrationNo"`
-	Department     Department        `json:"department"`
-	Session        int               `json:"session"` // start year: 2026 is "2026-27"
-	BloodGroup     people.BloodGroup `json:"bloodGroup"`
-	Interests      []Interest        `json:"interests"`
-	OtherInterest  string            `json:"otherInterest,omitempty"`
-	Skills         []string          `json:"skills,omitempty"`
-	Comments       string            `json:"comments,omitempty"`
-	OrganisingHelp bool              `json:"organisingHelp"` // wants to help organise on-site programs
+	FullName string `json:"fullName"`
+	Email    string `json:"email"`
+	// Phone, registration number and blood group are required; WhatsApp is optional.
+	people.PrivateContact
+	Department     Department `json:"department"`
+	Session        int        `json:"session"` // start year: 2026 is "2026-27"
+	Interests      []Interest `json:"interests"`
+	OtherInterest  string     `json:"otherInterest,omitempty"`
+	Skills         []string   `json:"skills,omitempty"`
+	Comments       string     `json:"comments,omitempty"`
+	OrganisingHelp bool       `json:"organisingHelp"` // wants to help organise on-site programs
 }
 
 // Receipt confirms an accepted application. It says nothing about whether the email belongs
@@ -63,31 +61,19 @@ func (in *ApplicationIn) normalise(v *ekman.Validation, now time.Time) {
 	v.MaxLen("email", in.Email, maxEmail)
 	v.Email("email", in.Email)
 
-	var ok bool
-	in.Phone, ok = people.NormalisePhone(in.Phone)
-	v.Required("phone", in.Phone)
-	v.Check(in.Phone == "" || ok, "phone", "enter a phone number with 7 to 15 digits")
-	if in.WhatsApp != nil {
-		w, ok := people.NormalisePhone(*in.WhatsApp)
-		v.Check(w == "" || ok, "whatsapp", "enter a phone number with 7 to 15 digits")
-		in.WhatsApp = &w
-		if w == "" {
-			in.WhatsApp = nil
-		}
-	}
-
-	in.RegistrationNo = people.NormaliseRegistrationNo(in.RegistrationNo)
-	v.Required("registrationNo", in.RegistrationNo)
+	in.PrivateContact.Normalise(v)
+	v.Required("phone", deref(in.Phone))
+	regNo := deref(in.RegistrationNo)
+	v.Required("registrationNo", regNo)
 	sessionValid := sessionOK(in.Session, now)
-	if msg := registrationNoProblem(in.RegistrationNo, in.Session, sessionValid); msg != "" {
+	if msg := registrationNoProblem(regNo, in.Session, sessionValid); msg != "" {
 		v.Check(false, "registrationNo", msg)
 	}
 
 	v.Required("department", string(in.Department))
 	v.OneOf("department", string(in.Department), Department("").Enum()...)
 	v.Check(sessionValid, "session", "pick a session from the list")
-	v.Required("bloodGroup", string(in.BloodGroup))
-	v.OneOf("bloodGroup", string(in.BloodGroup), people.BloodGroup("").Enum()...)
+	v.Check(in.BloodGroup != nil, "bloodGroup", "is required")
 
 	in.OtherInterest = strings.TrimSpace(in.OtherInterest)
 	v.MaxLen("otherInterest", in.OtherInterest, maxOtherInterest)

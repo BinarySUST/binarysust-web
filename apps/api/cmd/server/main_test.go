@@ -100,7 +100,7 @@ func TestBootAndOpenAPI(t *testing.T) {
 	if err := json.Unmarshal(doc, &spec); err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []string{"/api/v1/site/preview", "/api/v1/site/status", "/api/v1/events/{slug}/availability", "/api/v1/me/portfolio", "/api/v1/media"} {
+	for _, p := range []string{"/api/v1/site/preview", "/api/v1/site/status", "/api/v1/events/{slug}/availability", "/api/v1/membership/status", "/api/v1/me/portfolio", "/api/v1/media"} {
 		if _, ok := spec.Paths[p]; !ok {
 			t.Errorf("missing path %s", p)
 		}
@@ -114,7 +114,7 @@ func TestBootAndOpenAPI(t *testing.T) {
 		Enum []string `json:"enum"`
 	}
 	_ = json.Unmarshal(spec.Components.Schemas["Permission"], &perms)
-	want := []string{"blog.review", "blog.write", "events.checkin", "events.manage", "media.upload", "people.manage",
+	want := []string{"blog.review", "blog.write", "events.checkin", "events.manage", "media.upload", "membership.review", "people.manage",
 		"profile.edit_own", "roles.manage", "site.publish", "sponsors.manage", "talks.manage"}
 	if !slices.Equal(perms.Enum, want) {
 		t.Errorf("permissions: %v", perms.Enum)

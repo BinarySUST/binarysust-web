@@ -28,6 +28,7 @@ describe("dashboard sections", () => {
     ]);
     expect(paths(me(["blog.review"]))).toContain("blog"); // any one of a list is enough
     expect(paths(me(["sponsors.manage"]))).toEqual(["", "rsvps", "sponsors"]);
+    expect(paths(me([...BASELINE, "membership.review"], ["membership_reviewer"]))).toContain("applications");
   });
 
   it("shows an admin every section", () => {
@@ -37,6 +38,7 @@ describe("dashboard sections", () => {
       "events.checkin",
       "events.manage",
       "media.upload",
+      "membership.review",
       "people.manage",
       "profile.edit_own",
       "roles.manage",
@@ -45,6 +47,10 @@ describe("dashboard sections", () => {
       "talks.manage",
     ];
     expect(paths(me(all, ["admin"]))).toEqual(sections.map((s) => s.path));
+  });
+
+  it("hides Applications from callers without membership.review", () => {
+    expect(paths(me([...BASELINE, "people.manage", "roles.manage"]))).not.toContain("applications");
   });
 
   it("checks one section at a time", () => {

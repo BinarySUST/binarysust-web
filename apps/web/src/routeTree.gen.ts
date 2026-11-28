@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdvisorsRouteImport } from './routes/advisors'
 import { Route as AlumniRouteImport } from './routes/alumni'
 import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as JoinRouteImport } from './routes/join'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SponsorsRouteImport } from './routes/sponsors'
@@ -30,6 +31,7 @@ import { Route as EventsSlugRouteImport } from './routes/events/$slug'
 import { Route as PeopleIndexRouteImport } from './routes/people/index'
 import { Route as PeopleHandleRouteImport } from './routes/people/$handle'
 import { Route as BlogTagTagRouteImport } from './routes/blog/tag/$tag'
+import { Route as DashboardApplicationsPosterRouteImport } from './routes/dashboard_.applications.poster'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,6 +61,11 @@ const AlumniRoute = AlumniRouteImport.update({
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -136,6 +143,12 @@ const BlogTagTagRoute = BlogTagTagRouteImport.update({
   path: '/blog/tag/$tag',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardApplicationsPosterRoute =
+  DashboardApplicationsPosterRouteImport.update({
+    id: '/dashboard_/applications/poster',
+    path: '/dashboard/applications/poster',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -144,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/advisors': typeof AdvisorsRoute
   '/alumni': typeof AlumniRoute
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/sponsors': typeof SponsorsRoute
@@ -159,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/events/': typeof EventsIndexRoute
   '/people/': typeof PeopleIndexRoute
   '/blog/tag/$tag': typeof BlogTagTagRoute
+  '/dashboard/applications/poster': typeof DashboardApplicationsPosterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -166,6 +181,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/advisors': typeof AdvisorsRoute
   '/alumni': typeof AlumniRoute
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/sponsors': typeof SponsorsRoute
@@ -181,6 +197,7 @@ export interface FileRoutesByTo {
   '/events': typeof EventsIndexRoute
   '/people': typeof PeopleIndexRoute
   '/blog/tag/$tag': typeof BlogTagTagRoute
+  '/dashboard/applications/poster': typeof DashboardApplicationsPosterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -190,6 +207,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/advisors': typeof AdvisorsRoute
   '/alumni': typeof AlumniRoute
+  '/join': typeof JoinRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
   '/sponsors': typeof SponsorsRoute
@@ -205,6 +223,7 @@ export interface FileRoutesById {
   '/events/': typeof EventsIndexRoute
   '/people/': typeof PeopleIndexRoute
   '/blog/tag/$tag': typeof BlogTagTagRoute
+  '/dashboard_/applications/poster': typeof DashboardApplicationsPosterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -215,6 +234,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/advisors'
     | '/alumni'
+    | '/join'
     | '/login'
     | '/privacy'
     | '/sponsors'
@@ -230,6 +250,7 @@ export interface FileRouteTypes {
     | '/events/'
     | '/people/'
     | '/blog/tag/$tag'
+    | '/dashboard/applications/poster'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -237,6 +258,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/advisors'
     | '/alumni'
+    | '/join'
     | '/login'
     | '/privacy'
     | '/sponsors'
@@ -252,6 +274,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/people'
     | '/blog/tag/$tag'
+    | '/dashboard/applications/poster'
   id:
     | '__root__'
     | '/'
@@ -260,6 +283,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/advisors'
     | '/alumni'
+    | '/join'
     | '/login'
     | '/privacy'
     | '/sponsors'
@@ -275,6 +299,7 @@ export interface FileRouteTypes {
     | '/events/'
     | '/people/'
     | '/blog/tag/$tag'
+    | '/dashboard_/applications/poster'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -284,6 +309,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdvisorsRoute: typeof AdvisorsRoute
   AlumniRoute: typeof AlumniRoute
+  JoinRoute: typeof JoinRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
   SponsorsRoute: typeof SponsorsRoute
@@ -297,6 +323,7 @@ export interface RootRouteChildren {
   EventsIndexRoute: typeof EventsIndexRoute
   PeopleIndexRoute: typeof PeopleIndexRoute
   BlogTagTagRoute: typeof BlogTagTagRoute
+  DashboardApplicationsPosterRoute: typeof DashboardApplicationsPosterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -341,6 +368,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -448,6 +482,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogTagTagRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard_/applications/poster': {
+      id: '/dashboard_/applications/poster'
+      path: '/dashboard/applications/poster'
+      fullPath: '/dashboard/applications/poster'
+      preLoaderRoute: typeof DashboardApplicationsPosterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -472,6 +513,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdvisorsRoute: AdvisorsRoute,
   AlumniRoute: AlumniRoute,
+  JoinRoute: JoinRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
   SponsorsRoute: SponsorsRoute,
@@ -485,6 +527,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsIndexRoute: EventsIndexRoute,
   PeopleIndexRoute: PeopleIndexRoute,
   BlogTagTagRoute: BlogTagTagRoute,
+  DashboardApplicationsPosterRoute: DashboardApplicationsPosterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

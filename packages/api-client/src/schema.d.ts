@@ -291,6 +291,161 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/membership/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A drive's Membership Applications, oldest first, with filters */
+        get: operations["getMembershipApplications"];
+        put?: never;
+        /** Send a Membership Application to the open drive (409 when closed or already applied) */
+        post: operations["postMembershipApplications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/applications.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A drive's Membership Applications as CSV, with the list's filters */
+        get: operations["getMembershipApplicationsCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/applications/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve many Membership Applications, each on its own, with a result per id */
+        post: operations["postMembershipApplicationsApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/applications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One Membership Application */
+        get: operations["getMembershipApplicationsById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/applications/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a pending Membership Application: make the Applicant a Member and email them (409 once decided) */
+        post: operations["postMembershipApplicationsByIdApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/applications/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a pending Membership Application and email the Applicant (409 once decided) */
+        post: operations["postMembershipApplicationsByIdReject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/drives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every Membership Drive, newest first */
+        get: operations["getMembershipDrives"];
+        put?: never;
+        /** Open a Membership Drive (409 while another is open) */
+        post: operations["postMembershipDrives"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/drives/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close the open Membership Drive */
+        post: operations["postMembershipDrivesByIdClose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/membership/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether a Membership Drive is open, and the form's option lists */
+        get: operations["getMembershipStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/people": {
         parameters: {
             query?: never;
@@ -721,7 +876,7 @@ export interface components {
          * @description A permission declared by a module.
          * @enum {string}
          */
-        Permission: "blog.review" | "blog.write" | "events.checkin" | "events.manage" | "media.upload" | "people.manage" | "profile.edit_own" | "roles.manage" | "site.publish" | "sponsors.manage" | "talks.manage";
+        Permission: "blog.review" | "blog.write" | "events.checkin" | "events.manage" | "media.upload" | "membership.review" | "people.manage" | "profile.edit_own" | "roles.manage" | "site.publish" | "sponsors.manage" | "talks.manage";
         "access.Account": {
             avatarUrl: string | null;
             email: string;
@@ -754,7 +909,7 @@ export interface components {
             roles: components["schemas"]["access.Role"][];
         };
         /** @enum {string} */
-        "access.Role": "admin" | "blog_editor" | "event_manager" | "people_manager" | "sponsor_manager" | "talks_manager" | "checkin_volunteer";
+        "access.Role": "admin" | "blog_editor" | "event_manager" | "people_manager" | "sponsor_manager" | "talks_manager" | "checkin_volunteer" | "membership_reviewer";
         "access.RoleInfo": {
             allPermissions: boolean;
             name: components["schemas"]["access.Role"];
@@ -1010,6 +1165,115 @@ export interface components {
         };
         /** @enum {string} */
         "media.PurposeName": "avatar" | "cv" | "event" | "file" | "logo" | "post" | "talk";
+        "membership.Application": {
+            bloodGroup: components["schemas"]["people.BloodGroup"] | null;
+            comments: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt: string | null;
+            decidedBy: string | null;
+            department: components["schemas"]["membership.Department"];
+            driveId: string;
+            email: string;
+            fullName: string;
+            id: string;
+            interests: components["schemas"]["membership.Interest"][];
+            knownPerson: components["schemas"]["membership.KnownPerson"] | null;
+            organisingHelp: boolean;
+            otherInterest: string;
+            personId: string | null;
+            phone: string | null;
+            registrationNo: string | null;
+            rejectionReason: string | null;
+            /** Format: int64 */
+            session: number;
+            sessionLabel: string;
+            skills: string[];
+            status: components["schemas"]["membership.ApplicationStatus"];
+            whatsapp: string | null;
+        };
+        "membership.ApplicationIn": {
+            bloodGroup: components["schemas"]["people.BloodGroup"] | null;
+            comments?: string;
+            department: components["schemas"]["membership.Department"];
+            email: string;
+            fullName: string;
+            interests: components["schemas"]["membership.Interest"][];
+            organisingHelp: boolean;
+            otherInterest?: string;
+            phone: string | null;
+            registrationNo: string | null;
+            /** Format: int64 */
+            session: number;
+            skills?: string[];
+            whatsapp: string | null;
+        };
+        /** @enum {string} */
+        "membership.ApplicationStatus": "pending" | "approved" | "rejected";
+        /** @enum {string} */
+        "membership.ApprovalOutcome": "approved" | "already_decided" | "not_found" | "failed";
+        "membership.ApprovalResult": {
+            application: components["schemas"]["membership.Application"] | null;
+            id: string;
+            outcome: components["schemas"]["membership.ApprovalOutcome"];
+        };
+        "membership.ApproveManyIn": {
+            ids: string[];
+        };
+        /** @enum {string} */
+        "membership.Department": "FES" | "ARC" | "CEP" | "CEE" | "CSE" | "EEE" | "FET" | "IPE" | "MEE" | "PME" | "BMB" | "GEB" | "BBA" | "CHE" | "GEE" | "MAT" | "OCG" | "PHY" | "STA" | "ANP" | "BNG" | "ECO" | "ENG" | "PSS" | "PAD" | "SCW" | "SOC";
+        "membership.DepartmentOption": {
+            label: string;
+            school: string;
+            value: string;
+        };
+        "membership.Drive": {
+            /** Format: date-time */
+            closedAt: string | null;
+            id: string;
+            label: string;
+            /** Format: date-time */
+            openedAt: string;
+        };
+        /** @enum {string} */
+        "membership.Interest": "competitive_programming" | "web_development" | "mobile_development" | "machine_learning" | "data_science" | "cybersecurity" | "ui_ux_design" | "game_development" | "cloud_devops" | "embedded_iot" | "open_source" | "research";
+        "membership.KnownPerson": {
+            handle: string;
+            id: string;
+            memberSince: string | null;
+            name: string;
+            status: components["schemas"]["people.Status"];
+        };
+        "membership.OpenDriveIn": {
+            label: string;
+        };
+        "membership.Option": {
+            label: string;
+            value: string;
+        };
+        "membership.Options": {
+            bloodGroups: components["schemas"]["people.BloodGroup"][];
+            departments: components["schemas"]["membership.DepartmentOption"][];
+            interests: components["schemas"]["membership.Option"][];
+            sessions: components["schemas"]["membership.Session"][];
+        };
+        "membership.Receipt": {
+            driveLabel: string;
+        };
+        "membership.RejectInBody": {
+            reason?: string | null;
+        };
+        "membership.Session": {
+            label: string;
+            /** Format: int64 */
+            year: number;
+        };
+        "membership.Status": {
+            label: string | null;
+            open: boolean;
+            options: components["schemas"]["membership.Options"];
+        };
         "people.Achievement": {
             date: string | null;
             detail: string;
@@ -1017,6 +1281,8 @@ export interface components {
         };
         /** @enum {string} */
         "people.Affiliation": "student" | "faculty" | "guest";
+        /** @enum {string} */
+        "people.BloodGroup": "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
         /** @enum {string} */
         "people.Category": "executive" | "advisor";
         "people.Committee": {
@@ -1030,6 +1296,7 @@ export interface components {
             avatarUrl: string | null;
             /** Format: int64 */
             batch: number | null;
+            bloodGroup: components["schemas"]["people.BloodGroup"] | null;
             department: string;
             email: string | null;
             graduatedOn: string | null;
@@ -1039,15 +1306,19 @@ export interface components {
             listed: boolean;
             memberSince: string | null;
             name: string;
+            phone: string | null;
+            registrationNo: string | null;
             status: components["schemas"]["people.Status"];
             /** Format: date-time */
             updatedAt: string;
+            whatsapp: string | null;
         };
         "people.PersonIn": {
             affiliation: components["schemas"]["people.Affiliation"];
             avatarUrl: string | null;
             /** Format: int64 */
             batch: number | null;
+            bloodGroup: components["schemas"]["people.BloodGroup"] | null;
             department: string;
             email: string | null;
             graduatedOn: string | null;
@@ -1056,6 +1327,9 @@ export interface components {
             listed: boolean;
             memberSince: string | null;
             name: string;
+            phone: string | null;
+            registrationNo: string | null;
+            whatsapp: string | null;
         };
         "people.PersonRef": {
             avatarUrl: string | null;
@@ -1076,6 +1350,7 @@ export interface components {
             avatarUrl: string | null;
             /** Format: int64 */
             batch: number | null;
+            bloodGroup: components["schemas"]["people.BloodGroup"] | null;
             department: string;
             email: string | null;
             graduatedOn: string | null;
@@ -1084,6 +1359,9 @@ export interface components {
             listed: boolean;
             memberSince: string | null;
             name: string;
+            phone: string | null;
+            registrationNo: string | null;
+            whatsapp: string | null;
         };
         "people.Portfolio": {
             achievements: components["schemas"]["people.Achievement"][];
@@ -1958,6 +2236,295 @@ export interface operations {
             400: components["responses"]["Error"];
             401: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getMembershipApplications: {
+        parameters: {
+            query?: {
+                drive?: string;
+                status?: components["schemas"]["membership.ApplicationStatus"];
+                department?: components["schemas"]["membership.Department"];
+                interest?: components["schemas"]["membership.Interest"];
+                organisingHelp?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Application"][];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    postMembershipApplications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["membership.ApplicationIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Receipt"];
+                };
+            };
+            400: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getMembershipApplicationsCsv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    postMembershipApplicationsApprove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["membership.ApproveManyIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.ApprovalResult"][];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getMembershipApplicationsById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Application"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    postMembershipApplicationsByIdApprove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Application"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    postMembershipApplicationsByIdReject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["membership.RejectInBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Application"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getMembershipDrives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Drive"][];
+                };
+            };
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    postMembershipDrives: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["membership.OpenDriveIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Drive"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    postMembershipDrivesByIdClose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Drive"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    getMembershipStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Status"];
+                };
+            };
             default: components["responses"]["Error"];
         };
     };

@@ -99,20 +99,21 @@ type PersonRow struct {
 
 // Person is the manager's view of a person (identity fields; the portfolio is the owner's).
 type Person struct {
-	ID          string      `json:"id"`
-	Handle      string      `json:"handle"`
-	Name        string      `json:"name"`
-	Email       *string     `json:"email"`
-	Affiliation Affiliation `json:"affiliation"`
-	Status      Status      `json:"status"`
-	Listed      bool        `json:"listed"`
-	AvatarURL   *string     `json:"avatarUrl"`
-	Headline    string      `json:"headline"`
-	Department  string      `json:"department"`
-	Batch       *int        `json:"batch"`
-	MemberSince *string     `json:"memberSince"` // YYYY-MM-DD
-	GraduatedOn *string     `json:"graduatedOn"` // YYYY-MM-DD
-	UpdatedAt   time.Time   `json:"updatedAt"`
+	ID             string      `json:"id"`
+	Handle         string      `json:"handle"`
+	Name           string      `json:"name"`
+	Email          *string     `json:"email"`
+	Affiliation    Affiliation `json:"affiliation"`
+	Status         Status      `json:"status"`
+	Listed         bool        `json:"listed"`
+	AvatarURL      *string     `json:"avatarUrl"`
+	Headline       string      `json:"headline"`
+	Department     string      `json:"department"`
+	Batch          *int        `json:"batch"`
+	MemberSince    *string     `json:"memberSince"` // YYYY-MM-DD
+	GraduatedOn    *string     `json:"graduatedOn"` // YYYY-MM-DD
+	PrivateContact             // people managers only, never published
+	UpdatedAt      time.Time   `json:"updatedAt"`
 }
 
 // factsJoin computes the stored inputs of StatusOf next to each person. $1 is the current term id.
@@ -125,7 +126,8 @@ const factsCols = `,
 	         WHERE cs.person_id = p.id AND pos.category = 'advisor')`
 
 const personCols = `p.id, p.handle, p.name, p.email, p.affiliation, p.listed, p.avatar_url, p.headline,
-	p.department, p.batch, p.member_since, p.graduated_on, p.updated_at`
+	p.department, p.batch, p.member_since, p.graduated_on, p.phone, p.whatsapp, p.registration_no, p.blood_group,
+	p.updated_at`
 
 func (s *Service) currentTerm(ctx context.Context) (*string, error) {
 	id, err := s.acc.CurrentTermID(ctx)
@@ -141,7 +143,8 @@ func scanPerson(sc interface{ Scan(...any) error }, today time.Time) (Person, er
 	var seat *string
 	var everAdvisor bool
 	err := sc.Scan(&p.ID, &p.Handle, &p.Name, &p.Email, &p.Affiliation, &p.Listed, &p.AvatarURL, &p.Headline,
-		&p.Department, &p.Batch, &member, &grad, &p.UpdatedAt, &seat, &everAdvisor)
+		&p.Department, &p.Batch, &member, &grad, &p.Phone, &p.WhatsApp, &p.RegistrationNo, &p.BloodGroup,
+		&p.UpdatedAt, &seat, &everAdvisor)
 	if err != nil {
 		return p, err
 	}
@@ -201,17 +204,18 @@ func (s *Service) listPeople(ctx context.Context, _ ekman.Caller, _ *struct{}) (
 
 // PersonIn creates or updates a person's identity fields.
 type PersonIn struct {
-	Handle      string      `json:"handle"`
-	Name        string      `json:"name"`
-	Email       *string     `json:"email"`
-	Affiliation Affiliation `json:"affiliation"`
-	Listed      bool        `json:"listed"`
-	AvatarURL   *string     `json:"avatarUrl"`
-	Headline    string      `json:"headline"`
-	Department  string      `json:"department"`
-	Batch       *int        `json:"batch"`
-	MemberSince *string     `json:"memberSince"`
-	GraduatedOn *string     `json:"graduatedOn"`
+	Handle         string      `json:"handle"`
+	Name           string      `json:"name"`
+	Email          *string     `json:"email"`
+	Affiliation    Affiliation `json:"affiliation"`
+	Listed         bool        `json:"listed"`
+	AvatarURL      *string     `json:"avatarUrl"`
+	Headline       string      `json:"headline"`
+	Department     string      `json:"department"`
+	Batch          *int        `json:"batch"`
+	MemberSince    *string     `json:"memberSince"`
+	GraduatedOn    *string     `json:"graduatedOn"`
+	PrivateContact             // blank or null means none
 }
 
 // Validate implements ekman.Validator.
@@ -239,6 +243,7 @@ func (in *PersonIn) Validate(v *ekman.Validation) {
 	v.Check(in.Batch == nil || (*in.Batch >= 1990 && *in.Batch <= 2100), "batch", "must be a year")
 	optDate(v, "memberSince", in.MemberSince)
 	optDate(v, "graduatedOn", in.GraduatedOn)
+	in.normaliseLoose(v)
 }
 
 func (s *Service) createPerson(ctx context.Context, _ ekman.Caller, in *PersonIn) (Person, error) {
@@ -246,10 +251,10 @@ func (s *Service) createPerson(ctx context.Context, _ ekman.Caller, in *PersonIn
 	err := s.db.Tx(ctx, func(ctx context.Context) error {
 		err := s.db.Q(ctx).QueryRowContext(ctx, `
 			INSERT INTO persons (handle, name, email, affiliation, listed, avatar_url, headline, department,
-			                     batch, member_since, graduated_on)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+			                     batch, member_since, graduated_on, phone, whatsapp, registration_no, blood_group)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING id`,
 			in.Handle, in.Name, in.Email, in.Affiliation, in.Listed, in.AvatarURL, in.Headline, in.Department,
-			in.Batch, in.MemberSince, in.GraduatedOn).Scan(&id)
+			in.Batch, in.MemberSince, in.GraduatedOn, in.Phone, in.WhatsApp, in.RegistrationNo, in.BloodGroup).Scan(&id)
 		if err != nil {
 			return pg.Friendly(err, "that handle or email is already used")
 		}
@@ -285,10 +290,11 @@ func (s *Service) updatePerson(ctx context.Context, _ ekman.Caller, in *PersonUp
 		}
 		_, err := s.db.Q(ctx).ExecContext(ctx, `
 			UPDATE persons SET handle = $2, name = $3, email = $4, affiliation = $5, listed = $6, avatar_url = $7,
-			       headline = $8, department = $9, batch = $10, member_since = $11, graduated_on = $12, updated_at = now()
+			       headline = $8, department = $9, batch = $10, member_since = $11, graduated_on = $12,
+			       phone = $13, whatsapp = $14, registration_no = $15, blood_group = $16, updated_at = now()
 			 WHERE id = $1`,
 			in.ID, in.Handle, in.Name, in.Email, in.Affiliation, in.Listed, in.AvatarURL, in.Headline, in.Department,
-			in.Batch, in.MemberSince, in.GraduatedOn)
+			in.Batch, in.MemberSince, in.GraduatedOn, in.Phone, in.WhatsApp, in.RegistrationNo, in.BloodGroup)
 		if err != nil {
 			return pg.Friendly(err, "that handle or email is already used")
 		}
@@ -406,6 +412,20 @@ func (s *Service) IDsByHandle(ctx context.Context, field string, handles []strin
 		ids = append(ids, id)
 	}
 	return ids, nil
+}
+
+// ByEmails returns the persons with these (lowercase) emails, keyed by email, with their
+// derived status. Emails with no person are absent.
+func (s *Service) ByEmails(ctx context.Context, emails []string) (map[string]Person, error) {
+	out := map[string]Person{}
+	if len(emails) == 0 {
+		return out, nil
+	}
+	ps, err := s.queryPersons(ctx, `WHERE p.email = ANY($2)`, emails)
+	for _, p := range ps {
+		out[*p.Email] = p
+	}
+	return out, err
 }
 
 // ---- helpers ------------------------------------------------------------------------------

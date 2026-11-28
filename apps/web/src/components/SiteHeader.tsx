@@ -5,6 +5,7 @@ import { Logo } from "@binarysust/ui/components/logo";
 import { ThemeToggle } from "~/components/ThemeToggle";
 import { Button, buttonVariants } from "@binarysust/ui/components/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@binarysust/ui/components/sheet";
+import { JoinLink } from "~/features/membership/components/JoinLink";
 
 export const NAV = [
   { to: "/events", label: "Events" },
@@ -65,6 +66,7 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-1 lg:ml-3">
           <ThemeToggle />
+          <JoinLink className={buttonVariants({ size: "sm", className: "hidden sm:inline-flex" })}>Join</JoinLink>
           <a href="/login" className={buttonVariants({ variant: "outline", size: "sm", className: "hidden sm:inline-flex" })}>
             Sign in
           </a>
@@ -107,6 +109,9 @@ export function SiteHeader() {
                     </li>
                   ))}
                   <li className="pt-4 sm:hidden">
+                    <JoinLink onClick={() => setOpen(false)} className={buttonVariants({ className: "mb-3 w-full" })}>
+                      Join the club
+                    </JoinLink>
                     <a href="/login" className={buttonVariants({ variant: "outline", className: "w-full" })}>
                       Sign in
                     </a>

@@ -32,6 +32,18 @@ describe("/join", () => {
     expect(html).toContain("AB-");
   });
 
+  it("groups the departments by school", () => {
+    const html = render(status.open);
+    const group = (school: string) => html.search(new RegExp(`<optgroup[^>]* label="${school}"`));
+    const applied = group("Applied Sciences and Technology");
+    const physical = group("Physical Sciences");
+    expect(applied).toBeGreaterThan(-1);
+    expect(physical).toBeGreaterThan(applied);
+    expect(html.indexOf("Electrical and Electronic Engineering")).toBeGreaterThan(applied);
+    expect(html.indexOf("Electrical and Electronic Engineering")).toBeLessThan(physical);
+    expect(html.indexOf(">Physics<")).toBeGreaterThan(physical);
+  });
+
   it("confirms a submitted application", () => {
     const html = render(status.open, "submitted");
     expect(html).toContain("Application received");

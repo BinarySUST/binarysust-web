@@ -1178,7 +1178,12 @@ export interface components {
         /** @enum {string} */
         "membership.BloodGroup": "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
         /** @enum {string} */
-        "membership.Department": "ARC" | "CEE" | "CEP" | "CSE" | "EEE" | "FET" | "IPE" | "MEE" | "PME" | "SWE" | "CHE" | "GEE" | "MAT" | "OCG" | "PHY" | "STA" | "BMB" | "FES" | "GEB" | "ANP" | "ECO" | "PAD" | "POL" | "SCW" | "SOC" | "BAN" | "ENG" | "BUS";
+        "membership.Department": "FES" | "ARC" | "CEP" | "CEE" | "CSE" | "EEE" | "FET" | "IPE" | "MEE" | "PME" | "BMB" | "GEB" | "BBA" | "CHE" | "GEE" | "MAT" | "OCG" | "PHY" | "STA" | "ANP" | "BNG" | "ECO" | "ENG" | "PSS" | "PAD" | "SCW" | "SOC";
+        "membership.DepartmentOption": {
+            label: string;
+            school: string;
+            value: string;
+        };
         "membership.Drive": {
             /** Format: date-time */
             closedAt: string | null;
@@ -1205,7 +1210,7 @@ export interface components {
         };
         "membership.Options": {
             bloodGroups: components["schemas"]["membership.BloodGroup"][];
-            departments: components["schemas"]["membership.Option"][];
+            departments: components["schemas"]["membership.DepartmentOption"][];
             interests: components["schemas"]["membership.Option"][];
             sessions: components["schemas"]["membership.Session"][];
         };

@@ -6,7 +6,7 @@ import { Button } from "@binarysust/ui/components/button";
 import { Checkbox } from "@binarysust/ui/components/checkbox";
 import { Input } from "@binarysust/ui/components/input";
 import { Label } from "@binarysust/ui/components/label";
-import { NativeSelect, NativeSelectOption } from "@binarysust/ui/components/native-select";
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@binarysust/ui/components/native-select";
 import { Textarea } from "@binarysust/ui/components/textarea";
 import { Icon } from "~/components/Icon";
 import { type Draft, LIMITS, blankDraft, validateApplication } from "../rules";
@@ -28,6 +28,15 @@ const ORDER = [
   "skills",
   "comments",
 ] as const;
+
+type Department = MembershipStatus["options"]["departments"][number];
+
+/** Departments grouped by school, in the order the server lists them. */
+function bySchool(departments: Department[]): [string, Department[]][] {
+  const groups = new Map<string, Department[]>();
+  for (const d of departments) groups.set(d.school, [...(groups.get(d.school) ?? []), d]);
+  return [...groups];
+}
 
 export function JoinForm({ status, onOutcome }: { status: MembershipStatus; onOutcome: (o: Outcome) => void }) {
   const { options } = status;
@@ -120,7 +129,12 @@ export function JoinForm({ status, onOutcome }: { status: MembershipStatus; onOu
           <Input {...field("whatsapp")} type="tel" inputMode="tel" value={d.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} />
         </Row>
       </div>
-      <Row label="Registration no. *" htmlFor={id("registrationNo")} error={errors.registrationNo}>
+      <Row
+        label="Registration no. *"
+        htmlFor={id("registrationNo")}
+        error={errors.registrationNo}
+        hint="10 or 12 digits, starting with your session year."
+      >
         <Input
           {...field("registrationNo")}
           inputMode="numeric"
@@ -132,10 +146,14 @@ export function JoinForm({ status, onOutcome }: { status: MembershipStatus; onOu
       <Row label="Department *" htmlFor={id("department")} error={errors.department}>
         <NativeSelect {...field("department")} value={d.department} onChange={(e) => set("department", e.target.value)}>
           <NativeSelectOption value="">Choose your department</NativeSelectOption>
-          {options.departments.map((o) => (
-            <NativeSelectOption key={o.value} value={o.value}>
-              {o.label}
-            </NativeSelectOption>
+          {bySchool(options.departments).map(([school, departments]) => (
+            <NativeSelectOptGroup key={school} label={school}>
+              {departments.map((o) => (
+                <NativeSelectOption key={o.value} value={o.value}>
+                  {o.label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelectOptGroup>
           ))}
         </NativeSelect>
       </Row>

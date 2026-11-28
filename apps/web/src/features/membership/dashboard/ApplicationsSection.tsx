@@ -1,10 +1,11 @@
 // Dashboard "Applications" (members.review): open and close Membership Drives, then review a drive's applications
 // (ApplicationsReview). Opening or closing takes effect on /join right away; nothing is republished.
+import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import type { SectionProps } from "~/dashboard/sections";
 import { ConfirmDialog, Empty, ErrorBox, Field, Loading, SectionHead, Table, fieldErrors, td } from "~/dashboard/ui";
 import { formatFull, formatTime } from "~/lib/format";
-import { Button } from "@binarysust/ui/components/button";
+import { Button, buttonVariants } from "@binarysust/ui/components/button";
 import { Input } from "@binarysust/ui/components/input";
 import { type Drive, useCloseDrive, useDrives, useOpenDrive } from "../queries";
 import { ApplicationsReview } from "./ApplicationsReview";
@@ -14,7 +15,11 @@ export function ApplicationsSection(_: SectionProps) {
   const open = q.data?.find((d) => d.closedAt === null);
   return (
     <>
-      <SectionHead title="Applications" />
+      <SectionHead title="Applications">
+        <Link to="/dashboard/applications/poster" className={buttonVariants({ variant: "outline" })}>
+          Print poster
+        </Link>
+      </SectionHead>
       {q.error ? (
         <ErrorBox error={q.error} retry={() => void q.refetch()} />
       ) : !q.data ? (

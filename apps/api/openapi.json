@@ -1482,36 +1482,54 @@
       },
       "membership.Department": {
         "enum": [
+          "FES",
           "ARC",
-          "CEE",
           "CEP",
+          "CEE",
           "CSE",
           "EEE",
           "FET",
           "IPE",
           "MEE",
           "PME",
-          "SWE",
+          "BMB",
+          "GEB",
+          "BBA",
           "CHE",
           "GEE",
           "MAT",
           "OCG",
           "PHY",
           "STA",
-          "BMB",
-          "FES",
-          "GEB",
           "ANP",
+          "BNG",
           "ECO",
-          "PAD",
-          "POL",
-          "SCW",
-          "SOC",
-          "BAN",
           "ENG",
-          "BUS"
+          "PSS",
+          "PAD",
+          "SCW",
+          "SOC"
         ],
         "type": "string"
+      },
+      "membership.DepartmentOption": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "school": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label",
+          "school"
+        ],
+        "type": "object"
       },
       "membership.Drive": {
         "properties": {
@@ -1624,7 +1642,7 @@
           },
           "departments": {
             "items": {
-              "$ref": "#/components/schemas/membership.Option"
+              "$ref": "#/components/schemas/membership.DepartmentOption"
             },
             "type": "array"
           },

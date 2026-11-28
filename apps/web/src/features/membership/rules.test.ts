@@ -54,6 +54,10 @@ describe("validateApplication", () => {
     ["a phone with letters", { phone: "call me" }, "phone"],
     ["a malformed WhatsApp number", { whatsapp: "nope" }, "whatsapp"],
     ["symbols in the registration number", { registrationNo: "20#5" }, "registrationNo"],
+    ["letters in the registration number", { registrationNo: "2025331A42" }, "registrationNo"],
+    ["a registration number of 9 digits", { registrationNo: "202533142" }, "registrationNo"],
+    ["a registration number of 11 digits", { registrationNo: "20253310042" }, "registrationNo"],
+    ["a registration number of 13 digits", { registrationNo: "2025331000042" }, "registrationNo"],
     ["a department not on the list", { department: "XYZ" }, "department"],
     ["a session outside the range", { session: "2010" }, "session"],
     ["an unknown blood group", { bloodGroup: "C+" }, "bloodGroup"],
@@ -63,6 +67,18 @@ describe("validateApplication", () => {
     ["comments that are too long", { comments: "x".repeat(2001) }, "comments"],
   ])("rejects %s", (_, over, field) => {
     expect(validateApplication(filled(over), options).errors).toHaveProperty(field);
+  });
+
+  it("wants the registration number to start with the session year", () => {
+    expect(validateApplication(filled({ registrationNo: "2024331042", session: "2026" }), options).errors).toEqual({
+      registrationNo: "should start with your session year, 2026",
+    });
+  });
+
+  it("accepts a 12-digit registration number", () => {
+    const { body, errors } = validateApplication(filled({ registrationNo: "2020 331 00042", session: "2020" }), options);
+    expect(errors).toEqual({});
+    expect(body).toMatchObject({ registrationNo: "202033100042", session: 2020 });
   });
 
   it("treats WhatsApp as optional and counts Other as an interest", () => {

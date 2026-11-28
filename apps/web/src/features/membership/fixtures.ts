@@ -4,8 +4,9 @@ import type { MembershipStatus } from "./status";
 
 const options: MembershipStatus["options"] = {
   departments: [
-    { value: "CSE", label: "Computer Science and Engineering" },
-    { value: "EEE", label: "Electrical and Electronic Engineering" },
+    { value: "CSE", label: "Computer Science and Engineering", school: "Applied Sciences and Technology" },
+    { value: "EEE", label: "Electrical and Electronic Engineering", school: "Applied Sciences and Technology" },
+    { value: "PHY", label: "Physics", school: "Physical Sciences" },
   ],
   sessions: [
     { year: 2026, label: "2026-27" },

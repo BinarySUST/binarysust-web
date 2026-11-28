@@ -31,6 +31,7 @@ import { Route as EventsSlugRouteImport } from './routes/events/$slug'
 import { Route as PeopleIndexRouteImport } from './routes/people/index'
 import { Route as PeopleHandleRouteImport } from './routes/people/$handle'
 import { Route as BlogTagTagRouteImport } from './routes/blog/tag/$tag'
+import { Route as DashboardApplicationsPosterRouteImport } from './routes/dashboard_.applications.poster'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -142,6 +143,12 @@ const BlogTagTagRoute = BlogTagTagRouteImport.update({
   path: '/blog/tag/$tag',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardApplicationsPosterRoute =
+  DashboardApplicationsPosterRouteImport.update({
+    id: '/dashboard_/applications/poster',
+    path: '/dashboard/applications/poster',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/events/': typeof EventsIndexRoute
   '/people/': typeof PeopleIndexRoute
   '/blog/tag/$tag': typeof BlogTagTagRoute
+  '/dashboard/applications/poster': typeof DashboardApplicationsPosterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -189,6 +197,7 @@ export interface FileRoutesByTo {
   '/events': typeof EventsIndexRoute
   '/people': typeof PeopleIndexRoute
   '/blog/tag/$tag': typeof BlogTagTagRoute
+  '/dashboard/applications/poster': typeof DashboardApplicationsPosterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -214,6 +223,7 @@ export interface FileRoutesById {
   '/events/': typeof EventsIndexRoute
   '/people/': typeof PeopleIndexRoute
   '/blog/tag/$tag': typeof BlogTagTagRoute
+  '/dashboard_/applications/poster': typeof DashboardApplicationsPosterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -240,6 +250,7 @@ export interface FileRouteTypes {
     | '/events/'
     | '/people/'
     | '/blog/tag/$tag'
+    | '/dashboard/applications/poster'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -263,6 +274,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/people'
     | '/blog/tag/$tag'
+    | '/dashboard/applications/poster'
   id:
     | '__root__'
     | '/'
@@ -287,6 +299,7 @@ export interface FileRouteTypes {
     | '/events/'
     | '/people/'
     | '/blog/tag/$tag'
+    | '/dashboard_/applications/poster'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -310,6 +323,7 @@ export interface RootRouteChildren {
   EventsIndexRoute: typeof EventsIndexRoute
   PeopleIndexRoute: typeof PeopleIndexRoute
   BlogTagTagRoute: typeof BlogTagTagRoute
+  DashboardApplicationsPosterRoute: typeof DashboardApplicationsPosterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -468,6 +482,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogTagTagRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard_/applications/poster': {
+      id: '/dashboard_/applications/poster'
+      path: '/dashboard/applications/poster'
+      fullPath: '/dashboard/applications/poster'
+      preLoaderRoute: typeof DashboardApplicationsPosterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -506,6 +527,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsIndexRoute: EventsIndexRoute,
   PeopleIndexRoute: PeopleIndexRoute,
   BlogTagTagRoute: BlogTagTagRoute,
+  DashboardApplicationsPosterRoute: DashboardApplicationsPosterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -156,6 +156,25 @@ func TestApproveSetsALaterMembershipStartToToday(t *testing.T) {
 	}
 }
 
+func TestApproveAnAlumnusMakesThemAMemberAgain(t *testing.T) {
+	a := testapp.New(t)
+	a.Exec(t, `INSERT INTO persons (handle, name, email, member_since, graduated_on)
+		VALUES ('old', 'Old', 'nusrat@example.com', '2018-01-01', '2022-06-30')`)
+	if p, _ := personByEmail(t, a, "nusrat@example.com"); p.Status != people.StatusAlumni {
+		t.Fatalf("setup: %+v", p)
+	}
+	d := openDrive(t, a, "2026-27 intake")
+	mustApply(t, a, valid())
+	if st, code, _ := approve(a, "reviewer", list(t, a, "drive="+d.ID)[0].ID); st != 200 {
+		t.Fatalf("approve: %d %s", st, code)
+	}
+	// The application says they are a current student, so the graduation date goes.
+	if p, _ := personByEmail(t, a, "nusrat@example.com"); p.GraduatedOn != nil || p.Status != people.StatusMember ||
+		*p.MemberSince != "2018-01-01" {
+		t.Fatalf("approved alumnus: %+v", p)
+	}
+}
+
 func TestApprovalIsFinal(t *testing.T) {
 	a := testapp.New(t)
 	d := openDrive(t, a, "2026-27 intake")

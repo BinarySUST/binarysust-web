@@ -32,7 +32,8 @@ type Enrolment struct {
 //     until they sign in and opt in.
 //   - Membership starts today, unless it already started earlier (it is never moved).
 //   - Name, department and batch are taken from e; skills are merged; the private contact
-//     fields are copied (WhatsApp only when given). The affiliation becomes student.
+//     fields are copied (WhatsApp only when given). The affiliation becomes student, and a
+//     graduation date is cleared: the application says they are a current student.
 func (s *Service) Enrol(ctx context.Context, e Enrolment) (string, error) {
 	today := Today(s.now())
 	var id string
@@ -44,7 +45,7 @@ func (s *Service) Enrol(ctx context.Context, e Enrolment) (string, error) {
 		id, err = s.createMember(ctx, e, today)
 	case err == nil:
 		_, err = s.db.Q(ctx).ExecContext(ctx, `
-			UPDATE persons SET name = $2, department = $3, batch = $4, skills = $5, affiliation = 'student',
+			UPDATE persons SET name = $2, department = $3, batch = $4, skills = $5, affiliation = 'student', graduated_on = NULL,
 			       member_since = CASE WHEN member_since IS NULL OR member_since > $6 THEN $6 ELSE member_since END,
 			       phone = $7, whatsapp = coalesce($8, whatsapp), registration_no = $9, blood_group = $10, updated_at = now()
 			 WHERE id = $1`,

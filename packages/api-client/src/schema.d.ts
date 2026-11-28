@@ -291,6 +291,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/membership/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a Membership Application to the open drive (409 when closed or already applied) */
+        post: operations["postMembershipApplications"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/membership/drives": {
         parameters: {
             query?: never;
@@ -1062,8 +1079,26 @@ export interface components {
         };
         /** @enum {string} */
         "media.PurposeName": "avatar" | "cv" | "event" | "file" | "logo" | "post" | "talk";
+        "membership.ApplicationIn": {
+            bloodGroup: components["schemas"]["membership.BloodGroup"];
+            comments?: string;
+            department: components["schemas"]["membership.Department"];
+            email: string;
+            fullName: string;
+            interests: components["schemas"]["membership.Interest"][];
+            organisingHelp: boolean;
+            otherInterest?: string;
+            phone: string;
+            registrationNo: string;
+            /** Format: int64 */
+            session: number;
+            skills?: string[];
+            whatsapp?: string | null;
+        };
         /** @enum {string} */
         "membership.BloodGroup": "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
+        /** @enum {string} */
+        "membership.Department": "ARC" | "CEE" | "CEP" | "CSE" | "EEE" | "FET" | "IPE" | "MEE" | "PME" | "SWE" | "CHE" | "GEE" | "MAT" | "OCG" | "PHY" | "STA" | "BMB" | "FES" | "GEB" | "ANP" | "ECO" | "PAD" | "POL" | "SCW" | "SOC" | "BAN" | "ENG" | "BUS";
         "membership.Drive": {
             /** Format: date-time */
             closedAt: string | null;
@@ -1072,6 +1107,8 @@ export interface components {
             /** Format: date-time */
             openedAt: string;
         };
+        /** @enum {string} */
+        "membership.Interest": "competitive_programming" | "web_development" | "mobile_development" | "machine_learning" | "data_science" | "cybersecurity" | "ui_ux_design" | "game_development" | "cloud_devops" | "embedded_iot" | "open_source" | "research";
         "membership.OpenDriveIn": {
             label: string;
         };
@@ -1084,6 +1121,9 @@ export interface components {
             departments: components["schemas"]["membership.Option"][];
             interests: components["schemas"]["membership.Option"][];
             sessions: components["schemas"]["membership.Session"][];
+        };
+        "membership.Receipt": {
+            driveLabel: string;
         };
         "membership.Session": {
             label: string;
@@ -2043,6 +2083,32 @@ export interface operations {
             400: components["responses"]["Error"];
             401: components["responses"]["Error"];
             422: components["responses"]["Error"];
+            default: components["responses"]["Error"];
+        };
+    };
+    postMembershipApplications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["membership.ApplicationIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["membership.Receipt"];
+                };
+            };
+            400: components["responses"]["Error"];
             default: components["responses"]["Error"];
         };
     };

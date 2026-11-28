@@ -1275,6 +1275,71 @@
         ],
         "type": "string"
       },
+      "membership.ApplicationIn": {
+        "properties": {
+          "bloodGroup": {
+            "$ref": "#/components/schemas/membership.BloodGroup"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "department": {
+            "$ref": "#/components/schemas/membership.Department"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "interests": {
+            "items": {
+              "$ref": "#/components/schemas/membership.Interest"
+            },
+            "type": "array"
+          },
+          "organisingHelp": {
+            "type": "boolean"
+          },
+          "otherInterest": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "registrationNo": {
+            "type": "string"
+          },
+          "session": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "whatsapp": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "fullName",
+          "email",
+          "phone",
+          "registrationNo",
+          "department",
+          "session",
+          "bloodGroup",
+          "interests",
+          "organisingHelp"
+        ],
+        "type": "object"
+      },
       "membership.BloodGroup": {
         "enum": [
           "A+",
@@ -1285,6 +1350,39 @@
           "AB-",
           "O+",
           "O-"
+        ],
+        "type": "string"
+      },
+      "membership.Department": {
+        "enum": [
+          "ARC",
+          "CEE",
+          "CEP",
+          "CSE",
+          "EEE",
+          "FET",
+          "IPE",
+          "MEE",
+          "PME",
+          "SWE",
+          "CHE",
+          "GEE",
+          "MAT",
+          "OCG",
+          "PHY",
+          "STA",
+          "BMB",
+          "FES",
+          "GEB",
+          "ANP",
+          "ECO",
+          "PAD",
+          "POL",
+          "SCW",
+          "SOC",
+          "BAN",
+          "ENG",
+          "BUS"
         ],
         "type": "string"
       },
@@ -1315,6 +1413,23 @@
           "closedAt"
         ],
         "type": "object"
+      },
+      "membership.Interest": {
+        "enum": [
+          "competitive_programming",
+          "web_development",
+          "mobile_development",
+          "machine_learning",
+          "data_science",
+          "cybersecurity",
+          "ui_ux_design",
+          "game_development",
+          "cloud_devops",
+          "embedded_iot",
+          "open_source",
+          "research"
+        ],
+        "type": "string"
       },
       "membership.OpenDriveIn": {
         "properties": {
@@ -1374,6 +1489,17 @@
           "sessions",
           "interests",
           "bloodGroups"
+        ],
+        "type": "object"
+      },
+      "membership.Receipt": {
+        "properties": {
+          "driveLabel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "driveLabel"
         ],
         "type": "object"
       },
@@ -3896,6 +4022,44 @@
           "media"
         ],
         "x-ekman-access": "signed_in"
+      }
+    },
+    "/api/v1/membership/applications": {
+      "post": {
+        "operationId": "postMembershipApplications",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/membership.ApplicationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/membership.Receipt"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "summary": "Send a Membership Application to the open drive (409 when closed or already applied)",
+        "tags": [
+          "membership"
+        ],
+        "x-ekman-access": "public"
       }
     },
     "/api/v1/membership/drives": {

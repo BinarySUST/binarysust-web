@@ -48,6 +48,9 @@ func (s *Service) Module() ekman.Module {
 			// Public and live: the static /join page asks on load.
 			ekman.Handle(r, "GET /membership/status", ekman.Public(), s.status,
 				ekman.Use(noStore), ekman.Summary("Whether a Membership Drive is open, and the form's option lists"))
+			ekman.Handle(r, "POST /membership/applications", ekman.Public(), s.apply,
+				ekman.Use(noStore), republish.Skip(),
+				ekman.Summary("Send a Membership Application to the open drive (409 when closed or already applied)"))
 
 			// Dashboard. Drives are not on the public site, so they never republish.
 			ekman.Handle(r, "GET /membership/drives", ekman.Requires(Review), s.listDrives,

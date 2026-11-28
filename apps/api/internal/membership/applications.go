@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -43,7 +44,6 @@ type Receipt struct {
 const (
 	maxName          = 120
 	maxEmail         = 254
-	maxRegNo         = 20
 	maxOtherInterest = 200
 	maxSkills        = 30
 	maxSkill         = 40
@@ -79,12 +79,14 @@ func (in *ApplicationIn) normalise(v *ekman.Validation, now time.Time) {
 
 	in.RegistrationNo = NormaliseRegistrationNo(in.RegistrationNo)
 	v.Required("registrationNo", in.RegistrationNo)
-	v.MaxLen("registrationNo", in.RegistrationNo, maxRegNo)
-	v.Check(regNoRE.MatchString(in.RegistrationNo) || in.RegistrationNo == "", "registrationNo", "use letters and digits only")
+	sessionValid := sessionOK(in.Session, now)
+	if msg := registrationNoProblem(in.RegistrationNo, in.Session, sessionValid); msg != "" {
+		v.Check(false, "registrationNo", msg)
+	}
 
 	v.Required("department", string(in.Department))
 	v.OneOf("department", string(in.Department), Department("").Enum()...)
-	v.Check(sessionOK(in.Session, now), "session", "pick a session from the list")
+	v.Check(sessionValid, "session", "pick a session from the list")
 	v.Required("bloodGroup", string(in.BloodGroup))
 	v.OneOf("bloodGroup", string(in.BloodGroup), BloodGroup("").Enum()...)
 
@@ -118,7 +120,24 @@ func (in *ApplicationIn) normalise(v *ekman.Validation, now time.Time) {
 	v.MaxLen("comments", in.Comments, maxComments)
 }
 
-var regNoRE = regexp.MustCompile(`^[A-Z0-9]+$`)
+// A SUST registration number is the session's start year, a 3-digit department code and a
+// serial: 2018136081 is session 2018-19, department 136. It has 10 or 12 digits. The department
+// code is not checked (there is no full code map), and SUST's lookup endpoints are never called.
+var regNoRE = regexp.MustCompile(`^(\d{10}|\d{12})$`)
+
+// registrationNoProblem explains what is wrong with a normalised registration number, or
+// returns "". The year prefix is only checked against a session from the list.
+func registrationNoProblem(regNo string, session int, sessionValid bool) string {
+	switch {
+	case regNo == "":
+		return "" // Required reports it
+	case !regNoRE.MatchString(regNo):
+		return "use the 10 or 12 digits of your SUST registration number"
+	case sessionValid && regNo[:4] != strconv.Itoa(session):
+		return fmt.Sprintf("should start with your session year, %d", session)
+	}
+	return ""
+}
 
 // NormaliseRegistrationNo drops spaces and dashes and upper-cases letters, so "2025-331 042"
 // and "2025331042" are the same student.

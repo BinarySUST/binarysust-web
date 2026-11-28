@@ -1275,6 +1275,125 @@
         ],
         "type": "string"
       },
+      "membership.Application": {
+        "properties": {
+          "bloodGroup": {
+            "$ref": "#/components/schemas/membership.BloodGroup"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "decidedAt": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decidedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "department": {
+            "$ref": "#/components/schemas/membership.Department"
+          },
+          "driveId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "interests": {
+            "items": {
+              "$ref": "#/components/schemas/membership.Interest"
+            },
+            "type": "array"
+          },
+          "knownPerson": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/membership.KnownPerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "organisingHelp": {
+            "type": "boolean"
+          },
+          "otherInterest": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "registrationNo": {
+            "type": "string"
+          },
+          "rejectionReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/membership.ApplicationStatus"
+          },
+          "whatsapp": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "driveId",
+          "fullName",
+          "email",
+          "phone",
+          "whatsapp",
+          "registrationNo",
+          "department",
+          "session",
+          "bloodGroup",
+          "interests",
+          "otherInterest",
+          "skills",
+          "comments",
+          "organisingHelp",
+          "status",
+          "rejectionReason",
+          "decidedAt",
+          "decidedBy",
+          "createdAt",
+          "knownPerson"
+        ],
+        "type": "object"
+      },
       "membership.ApplicationIn": {
         "properties": {
           "bloodGroup": {
@@ -1339,6 +1458,14 @@
           "organisingHelp"
         ],
         "type": "object"
+      },
+      "membership.ApplicationStatus": {
+        "enum": [
+          "pending",
+          "approved",
+          "rejected"
+        ],
+        "type": "string"
       },
       "membership.BloodGroup": {
         "enum": [
@@ -1431,6 +1558,36 @@
         ],
         "type": "string"
       },
+      "membership.KnownPerson": {
+        "properties": {
+          "handle": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "memberSince": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/people.Status"
+          }
+        },
+        "required": [
+          "id",
+          "handle",
+          "name",
+          "status",
+          "memberSince"
+        ],
+        "type": "object"
+      },
       "membership.OpenDriveIn": {
         "properties": {
           "label": {
@@ -1501,6 +1658,17 @@
         "required": [
           "driveLabel"
         ],
+        "type": "object"
+      },
+      "membership.RejectInBody": {
+        "properties": {
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "membership.Session": {
@@ -4025,6 +4193,91 @@
       }
     },
     "/api/v1/membership/applications": {
+      "get": {
+        "operationId": "getMembershipApplications",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "drive",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/membership.ApplicationStatus"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/membership.Department"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interest",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/membership.Interest"
+            }
+          },
+          {
+            "in": "query",
+            "name": "organisingHelp",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/membership.Application"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "A drive's Membership Applications, oldest first, with filters",
+        "tags": [
+          "membership"
+        ],
+        "x-ekman-access": "members.review"
+      },
       "post": {
         "operationId": "postMembershipApplications",
         "requestBody": {
@@ -4060,6 +4313,146 @@
           "membership"
         ],
         "x-ekman-access": "public"
+      }
+    },
+    "/api/v1/membership/applications.csv": {
+      "get": {
+        "operationId": "getMembershipApplicationsCsv",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "A drive's Membership Applications as CSV, with the list's filters",
+        "tags": [
+          "membership"
+        ],
+        "x-ekman-access": "members.review"
+      }
+    },
+    "/api/v1/membership/applications/{id}": {
+      "get": {
+        "operationId": "getMembershipApplicationsById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/membership.Application"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "One Membership Application",
+        "tags": [
+          "membership"
+        ],
+        "x-ekman-access": "members.review"
+      }
+    },
+    "/api/v1/membership/applications/{id}/reject": {
+      "post": {
+        "operationId": "postMembershipApplicationsByIdReject",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/membership.RejectInBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/membership.Application"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Reject a pending Membership Application and email the Applicant (409 once decided)",
+        "tags": [
+          "membership"
+        ],
+        "x-ekman-access": "members.review"
       }
     },
     "/api/v1/membership/drives": {

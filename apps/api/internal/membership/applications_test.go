@@ -61,6 +61,62 @@ func apply(a *testapp.App, in map[string]any) (int, string) {
 	return r.Status(), r.ErrorCode()
 }
 
+func TestApplicationValidation(t *testing.T) {
+	a := testapp.New(t)
+	openDrive(t, a, "2026-27 intake")
+	year := time.Now().In(people.Dhaka).Year()
+	for name, c := range map[string]struct {
+		change map[string]any
+		field  string
+	}{
+		"name required":           {map[string]any{"fullName": " "}, "fullName"},
+		"email required":          {map[string]any{"email": nil}, "email"},
+		"email invalid":           {map[string]any{"email": "not-an-email"}, "email"},
+		"phone required":          {map[string]any{"phone": ""}, "phone"},
+		"phone invalid":           {map[string]any{"phone": "call me"}, "phone"},
+		"whatsapp invalid":        {map[string]any{"whatsapp": "nope"}, "whatsapp"},
+		"registration required":   {map[string]any{"registrationNo": "  "}, "registrationNo"},
+		"registration invalid":    {map[string]any{"registrationNo": "20#5"}, "registrationNo"},
+		"department required":     {map[string]any{"department": nil}, "department"},
+		"department unknown":      {map[string]any{"department": "XYZ"}, "department"},
+		"session required":        {map[string]any{"session": nil}, "session"},
+		"session too new":         {map[string]any{"session": year + 1}, "session"},
+		"session too old":         {map[string]any{"session": year - 7}, "session"},
+		"blood group required":    {map[string]any{"bloodGroup": ""}, "bloodGroup"},
+		"blood group unknown":     {map[string]any{"bloodGroup": "C+"}, "bloodGroup"},
+		"interest unknown":        {map[string]any{"interests": []string{"knitting"}}, "interests"},
+		"interest repeated":       {map[string]any{"interests": []string{"research", "research"}}, "interests"},
+		"no interest at all":      {map[string]any{"interests": []string{}}, "interests"},
+		"too many skills":         {map[string]any{"skills": make([]string, 31)}, "skills"},
+		"comments too long":       {map[string]any{"comments": string(make([]byte, 2001))}, "comments"},
+		"other interest too long": {map[string]any{"otherInterest": string(make([]byte, 201))}, "otherInterest"},
+	} {
+		r := a.Anonymous().Do("POST", "/api/v1/membership/applications", with(c.change))
+		var body struct {
+			Error struct {
+				Fields map[string]string `json:"fields"`
+			} `json:"error"`
+		}
+		r.JSON(&body)
+		if r.Status() != 422 || body.Error.Fields[c.field] == "" {
+			t.Errorf("%s: %d %s", name, r.Status(), r.Body())
+		}
+	}
+
+	// WhatsApp is optional; "Other" alone counts as an interest; the oldest session is accepted.
+	for name, change := range map[string]map[string]any{
+		"no whatsapp":     {"whatsapp": nil},
+		"blank whatsapp":  {"whatsapp": "", "email": "b@example.com", "registrationNo": "2"},
+		"only other":      {"interests": []string{}, "otherInterest": "Robotics", "email": "c@example.com", "registrationNo": "3"},
+		"oldest session":  {"session": year - 6, "email": "d@example.com", "registrationNo": "4"},
+		"current session": {"session": year, "email": "e@example.com", "registrationNo": "5", "whatsapp": "01712 345678"},
+	} {
+		if st, code := apply(a, with(change)); st != 201 {
+			t.Errorf("%s: %d %s", name, st, code)
+		}
+	}
+}
+
 func TestSubmitWhileOpen(t *testing.T) {
 	a := testapp.New(t)
 	if st, code := apply(a, valid()); st != 409 || code != "drive_closed" {

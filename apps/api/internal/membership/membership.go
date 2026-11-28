@@ -181,14 +181,19 @@ func accountID(c ekman.Caller) *string {
 
 // Status is what the public /join page asks on load.
 type Status struct {
-	Open  bool    `json:"open"`
-	Label *string `json:"label"` // the open drive's label, null when closed
+	Open    bool    `json:"open"`
+	Label   *string `json:"label"` // the open drive's label, null when closed
+	Options Options `json:"options"`
 }
 
 func (s *Service) status(ctx context.Context, _ ekman.Caller, _ *struct{}) (Status, error) {
 	d, err := s.openNow(ctx)
-	if err != nil || d == nil {
+	if err != nil {
 		return Status{}, err
 	}
-	return Status{Open: true, Label: &d.Label}, nil
+	st := Status{Options: optionsAt(s.now())}
+	if d != nil {
+		st.Open, st.Label = true, &d.Label
+	}
+	return st, nil
 }

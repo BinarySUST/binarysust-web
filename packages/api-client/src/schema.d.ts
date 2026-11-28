@@ -1062,6 +1062,8 @@ export interface components {
         };
         /** @enum {string} */
         "media.PurposeName": "avatar" | "cv" | "event" | "file" | "logo" | "post" | "talk";
+        /** @enum {string} */
+        "membership.BloodGroup": "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
         "membership.Drive": {
             /** Format: date-time */
             closedAt: string | null;
@@ -1073,9 +1075,25 @@ export interface components {
         "membership.OpenDriveIn": {
             label: string;
         };
+        "membership.Option": {
+            label: string;
+            value: string;
+        };
+        "membership.Options": {
+            bloodGroups: components["schemas"]["membership.BloodGroup"][];
+            departments: components["schemas"]["membership.Option"][];
+            interests: components["schemas"]["membership.Option"][];
+            sessions: components["schemas"]["membership.Session"][];
+        };
+        "membership.Session": {
+            label: string;
+            /** Format: int64 */
+            year: number;
+        };
         "membership.Status": {
             label: string | null;
             open: boolean;
+            options: components["schemas"]["membership.Options"];
         };
         "people.Achievement": {
             date: string | null;

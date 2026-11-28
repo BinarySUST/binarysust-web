@@ -1,9 +1,13 @@
 package membership_test
 
 import (
+	"fmt"
+	"slices"
 	"testing"
+	"time"
 
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/membership"
+	"github.com/BinarySUST/binarysust-web/apps/api/internal/people"
 	"github.com/BinarySUST/binarysust-web/apps/api/internal/testapp"
 )
 
@@ -95,6 +99,28 @@ func TestDrivesNeedMembersReview(t *testing.T) {
 		if r := member.Do(c.method, c.path, body); r.Status() != 403 {
 			t.Errorf("member %s %s: %d", c.method, c.path, r.Status())
 		}
+	}
+}
+
+// The static /join page gets its option lists from the live status, so changing them needs no rebuild.
+func TestStatusServesTheFormOptions(t *testing.T) {
+	a := testapp.New(t)
+	o := status(t, a).Options
+	year := time.Now().In(people.Dhaka).Year()
+	if len(o.Sessions) != 7 || o.Sessions[0].Year != year || o.Sessions[6].Year != year-6 ||
+		o.Sessions[0].Label != fmt.Sprintf("%d-%02d", year, (year+1)%100) {
+		t.Fatalf("sessions: %+v", o.Sessions)
+	}
+	if !slices.ContainsFunc(o.Departments, func(d membership.Option) bool {
+		return d.Value == "CSE" && d.Label == "Computer Science and Engineering"
+	}) {
+		t.Fatalf("departments: %+v", o.Departments)
+	}
+	if len(o.Interests) < 5 || o.Interests[0].Value == "" || o.Interests[0].Label == "" {
+		t.Fatalf("interests: %+v", o.Interests)
+	}
+	if !slices.Equal(o.BloodGroups, []membership.BloodGroup{"A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"}) {
+		t.Fatalf("blood groups: %+v", o.BloodGroups)
 	}
 }
 

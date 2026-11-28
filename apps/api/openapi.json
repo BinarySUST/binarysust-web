@@ -1275,6 +1275,19 @@
         ],
         "type": "string"
       },
+      "membership.BloodGroup": {
+        "enum": [
+          "A+",
+          "A-",
+          "B+",
+          "B-",
+          "AB+",
+          "AB-",
+          "O+",
+          "O-"
+        ],
+        "type": "string"
+      },
       "membership.Drive": {
         "properties": {
           "closedAt": {
@@ -1314,6 +1327,72 @@
         ],
         "type": "object"
       },
+      "membership.Option": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object"
+      },
+      "membership.Options": {
+        "properties": {
+          "bloodGroups": {
+            "items": {
+              "$ref": "#/components/schemas/membership.BloodGroup"
+            },
+            "type": "array"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/membership.Option"
+            },
+            "type": "array"
+          },
+          "interests": {
+            "items": {
+              "$ref": "#/components/schemas/membership.Option"
+            },
+            "type": "array"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/membership.Session"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "departments",
+          "sessions",
+          "interests",
+          "bloodGroups"
+        ],
+        "type": "object"
+      },
+      "membership.Session": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "year": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "label"
+        ],
+        "type": "object"
+      },
       "membership.Status": {
         "properties": {
           "label": {
@@ -1324,11 +1403,15 @@
           },
           "open": {
             "type": "boolean"
+          },
+          "options": {
+            "$ref": "#/components/schemas/membership.Options"
           }
         },
         "required": [
           "open",
-          "label"
+          "label",
+          "options"
         ],
         "type": "object"
       },

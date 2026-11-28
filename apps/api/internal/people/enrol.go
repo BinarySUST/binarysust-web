@@ -36,28 +36,41 @@ type Enrolment struct {
 //     graduation date is cleared: the application says they are a current student.
 func (s *Service) Enrol(ctx context.Context, e Enrolment) (string, error) {
 	today := Today(s.now())
-	var id string
-	var skills []string
-	err := s.db.Q(ctx).QueryRowContext(ctx, `SELECT id, skills FROM persons WHERE email = $1 FOR UPDATE`, e.Email).
-		Scan(&id, pg.Array(&skills))
-	switch {
-	case errors.Is(err, sql.ErrNoRows):
-		id, err = s.createMember(ctx, e, today)
-	case err == nil:
-		_, err = s.db.Q(ctx).ExecContext(ctx, `
-			UPDATE persons SET name = $2, department = $3, batch = $4, skills = $5, affiliation = 'student', graduated_on = NULL,
-			       member_since = CASE WHEN member_since IS NULL OR member_since > $6 THEN $6 ELSE member_since END,
-			       phone = $7, whatsapp = coalesce($8, whatsapp), registration_no = $9, blood_group = $10, updated_at = now()
-			 WHERE id = $1`,
-			id, e.Name, e.Department, e.Batch, mergeSkills(skills, e.Skills), today, e.Phone, e.WhatsApp,
-			e.RegistrationNo, e.BloodGroup)
+	// Two approvals at once can race to create the same email (or handle): the insert that loses
+	// does nothing, and the next round finds the winner's Person, or picks another handle.
+	for range maxEnrolRounds {
+		var id string
+		var skills []string
+		err := s.db.Q(ctx).QueryRowContext(ctx, `SELECT id, skills FROM persons WHERE email = $1 FOR UPDATE`, e.Email).
+			Scan(&id, pg.Array(&skills))
+		switch {
+		case errors.Is(err, sql.ErrNoRows):
+			id, err = s.createMember(ctx, e, today)
+			if err == nil && id == "" {
+				continue
+			}
+		case err == nil:
+			_, err = s.db.Q(ctx).ExecContext(ctx, `
+				UPDATE persons SET name = $2, department = $3, batch = $4, skills = $5, affiliation = 'student', graduated_on = NULL,
+				       member_since = CASE WHEN member_since IS NULL OR member_since > $6 THEN $6 ELSE member_since END,
+				       phone = $7, whatsapp = coalesce($8, whatsapp), registration_no = $9, blood_group = $10, updated_at = now()
+				 WHERE id = $1`,
+				id, e.Name, e.Department, e.Batch, mergeSkills(skills, e.Skills), today, e.Phone, e.WhatsApp,
+				e.RegistrationNo, e.BloodGroup)
+		}
+		if err != nil {
+			return "", err
+		}
+		return id, s.acc.LinkPersons(ctx)
 	}
-	if err != nil {
-		return "", err
-	}
-	return id, s.acc.LinkPersons(ctx)
+	return "", fmt.Errorf("people: enrol %s: still conflicting after %d rounds", e.Email, maxEnrolRounds)
 }
 
+// maxEnrolRounds bounds Enrol's retries after losing a race to create a Person.
+const maxEnrolRounds = 5
+
+// createMember inserts a new unlisted Member. It returns "" when another transaction took the
+// email or the handle first (the insert waits for that one to commit).
 func (s *Service) createMember(ctx context.Context, e Enrolment, today time.Time) (string, error) {
 	handle, err := s.freeHandle(ctx, e.Name, e.Email)
 	if err != nil {
@@ -67,9 +80,13 @@ func (s *Service) createMember(ctx context.Context, e Enrolment, today time.Time
 	err = s.db.Q(ctx).QueryRowContext(ctx, `
 		INSERT INTO persons (handle, name, email, affiliation, listed, department, batch, member_since, skills,
 		                     phone, whatsapp, registration_no, blood_group)
-		VALUES ($1, $2, $3, 'student', false, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+		VALUES ($1, $2, $3, 'student', false, $4, $5, $6, $7, $8, $9, $10, $11)
+		ON CONFLICT DO NOTHING RETURNING id`,
 		handle, e.Name, e.Email, e.Department, e.Batch, today, mergeSkills(nil, e.Skills), e.Phone, e.WhatsApp,
 		e.RegistrationNo, e.BloodGroup).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
 	return id, err
 }
 

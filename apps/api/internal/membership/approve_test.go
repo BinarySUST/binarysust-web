@@ -2,6 +2,7 @@ package membership_test
 
 import (
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -323,6 +324,49 @@ func TestBulkApproveRecordsAFailureAndCarriesOn(t *testing.T) {
 	}
 	if _, n := personByEmail(t, a, "studentb@example.com"); n != 0 {
 		t.Error("a failed approval leaves no Person")
+	}
+}
+
+// The same new email applied in several drives, approved at the same moment: one Person, and
+// every approval succeeds.
+func TestApprovingTheSameNewEmailAtOnceMakesOnePerson(t *testing.T) {
+	a := testapp.New(t)
+	const drives, students = 3, 4
+	for range drives {
+		d := openDrive(t, a, "intake")
+		for n := range students {
+			mustApply(t, a, student(n, nil))
+		}
+		closeDrive(t, a, d)
+	}
+	var ids []string
+	var all []membership.Drive
+	a.As("reviewer", membership.Review).Do("GET", "/api/v1/membership/drives", nil).JSON(&all)
+	for _, d := range all {
+		for _, x := range list(t, a, "drive="+d.ID) {
+			ids = append(ids, x.ID)
+		}
+	}
+	statuses := make([]int, len(ids))
+	var wg sync.WaitGroup
+	for i, id := range ids {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			statuses[i], _, _ = approve(a, "reviewer", id)
+		}()
+	}
+	wg.Wait()
+	for i, st := range statuses {
+		if st != 200 {
+			t.Errorf("approve %d: %d", i, st)
+		}
+	}
+	for n := range students {
+		email := "student" + string(rune('a'+n)) + "@example.com"
+		if _, count := personByEmail(t, a, email); count != 1 {
+			t.Errorf("%s: %d Persons", email, count)
+		}
 	}
 }
 

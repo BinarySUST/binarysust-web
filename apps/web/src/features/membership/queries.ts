@@ -54,7 +54,7 @@ export function useApproveApplication() {
   });
 }
 
-/** Approve many applications, each on its own; the result per id says approved, already decided or not found. */
+/** Approve many applications, each on its own; the result per id says approved, already decided, not found or failed. */
 export function useApproveApplications() {
   const qc = useQueryClient();
   return useMutation({

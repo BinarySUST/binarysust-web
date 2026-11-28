@@ -291,6 +291,41 @@ func TestBulkApproveReturnsAResultPerID(t *testing.T) {
 	}
 }
 
+func TestBulkApproveRecordsAFailureAndCarriesOn(t *testing.T) {
+	a := testapp.New(t)
+	d := openDrive(t, a, "2026-27 intake")
+	for n := range 3 {
+		mustApply(t, a, student(n, nil))
+	}
+	// An unexpected database error for one Applicant only.
+	a.Exec(t, `CREATE FUNCTION refuse_studentb() RETURNS trigger LANGUAGE plpgsql AS $$
+		BEGIN IF NEW.email = 'studentb@example.com' THEN RAISE EXCEPTION 'boom'; END IF; RETURN NEW; END $$`)
+	a.Exec(t, `CREATE TRIGGER refuse_studentb BEFORE INSERT ON persons FOR EACH ROW EXECUTE FUNCTION refuse_studentb()`)
+	got := list(t, a, "drive="+d.ID)
+	ids := []string{got[0].ID, got[1].ID, got[2].ID}
+	r := a.As("reviewer", membership.Review).Do("POST", "/api/v1/membership/applications/approve", map[string]any{"ids": ids})
+	if r.Status() != 200 {
+		t.Fatalf("bulk: %d %s", r.Status(), r.Body())
+	}
+	var res []membership.ApprovalResult
+	r.JSON(&res)
+	want := []membership.ApprovalOutcome{"approved", "failed", "approved"}
+	if len(res) != len(want) {
+		t.Fatalf("results: %+v", res)
+	}
+	for i, w := range want {
+		if res[i].ID != ids[i] || res[i].Outcome != w || (w == "approved") != (res[i].Application != nil) {
+			t.Errorf("result %d: %+v, want %s", i, res[i], w)
+		}
+	}
+	if x := detail(t, a, got[1].ID); x.Status != membership.Pending || x.PersonID != nil {
+		t.Errorf("the failed one stays pending: %+v", x)
+	}
+	if _, n := personByEmail(t, a, "studentb@example.com"); n != 0 {
+		t.Error("a failed approval leaves no Person")
+	}
+}
+
 func TestApprovedHandlesAreUnique(t *testing.T) {
 	a := testapp.New(t)
 	a.Exec(t, `INSERT INTO persons (handle, name) VALUES ('student-a', 'Someone Else')`)

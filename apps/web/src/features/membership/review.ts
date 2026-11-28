@@ -70,16 +70,21 @@ export function toggled(selected: ReadonlySet<string>, id: string): Set<string> 
 
 const were = (n: number) => (n === 1 ? "was" : "were");
 
-/** "Approved 2 applications. 1 was already decided. 1 was not found." for a bulk approval's results. */
+/**
+ * "Approved 2 applications. 1 was already decided. 1 was not found. 1 failed: try it again." for a bulk approval's
+ * results. A failed one is still pending, so approving it again may work.
+ */
 export function approvalSummary(results: ApprovalResult[]): string {
   const n = (o: ApprovalResult["outcome"]) => results.filter((r) => r.outcome === o).length;
   const approved = n("approved");
   const decided = n("already_decided");
   const missing = n("not_found");
+  const failed = n("failed");
   return [
     `Approved ${approved} ${approved === 1 ? "application" : "applications"}.`,
     decided ? `${decided} ${were(decided)} already decided.` : "",
     missing ? `${missing} ${were(missing)} not found.` : "",
+    failed ? `${failed} failed: try ${failed === 1 ? "it" : "them"} again.` : "",
   ]
     .filter(Boolean)
     .join(" ");

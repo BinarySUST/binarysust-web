@@ -1478,7 +1478,8 @@
         "enum": [
           "approved",
           "already_decided",
-          "not_found"
+          "not_found",
+          "failed"
         ],
         "type": "string"
       },

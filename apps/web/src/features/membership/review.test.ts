@@ -75,5 +75,11 @@ describe("bulk approval", () => {
         { id: "a4", outcome: "already_decided", application: null },
       ]),
     ).toBe("Approved 0 applications. 2 were already decided.");
+    expect(
+      approvalSummary([
+        { id: "a1", outcome: "approved", application: applications.approved },
+        { id: "a6", outcome: "failed", application: null },
+      ]),
+    ).toBe("Approved 1 application. 1 failed: try it again.");
   });
 });

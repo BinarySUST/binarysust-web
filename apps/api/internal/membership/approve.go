@@ -94,10 +94,13 @@ const (
 	OutcomeApproved       ApprovalOutcome = "approved"
 	OutcomeAlreadyDecided ApprovalOutcome = "already_decided"
 	OutcomeNotFound       ApprovalOutcome = "not_found"
+	OutcomeFailed         ApprovalOutcome = "failed" // an unexpected error, logged; the application is unchanged
 )
 
 // Enum lists the values.
-func (ApprovalOutcome) Enum() []string { return []string{"approved", "already_decided", "not_found"} }
+func (ApprovalOutcome) Enum() []string {
+	return []string{"approved", "already_decided", "not_found", "failed"}
+}
 
 // ApprovalResult is one id's outcome. Application is the approved application, else null.
 type ApprovalResult struct {
@@ -106,8 +109,9 @@ type ApprovalResult struct {
 	Application *Application    `json:"application"`
 }
 
-// approveMany approves each id on its own, so one bad id never blocks the rest. Results are in
-// the order of the ids.
+// approveMany approves each id on its own, so one bad id never blocks the rest: even an
+// unexpected error is logged and recorded as that id's "failed" outcome, so the results of the
+// ids already approved are never lost. Results are in the order of the ids.
 func (s *Service) approveMany(ctx context.Context, c ekman.Caller, in *ApproveManyIn) ([]ApprovalResult, error) {
 	out := make([]ApprovalResult, 0, len(in.IDs))
 	for _, id := range in.IDs {
@@ -122,7 +126,8 @@ func (s *Service) approveMany(ctx context.Context, c ekman.Caller, in *ApproveMa
 		case errors.As(err, &ee) && ee.Status == http.StatusConflict:
 			r.Outcome = OutcomeAlreadyDecided
 		default:
-			return nil, err
+			s.log.ErrorContext(ctx, "membership: bulk approval", "application", id, "err", err.Error())
+			r.Outcome = OutcomeFailed
 		}
 		out = append(out, r)
 	}

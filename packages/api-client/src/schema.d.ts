@@ -1211,7 +1211,7 @@ export interface components {
         /** @enum {string} */
         "membership.ApplicationStatus": "pending" | "approved" | "rejected";
         /** @enum {string} */
-        "membership.ApprovalOutcome": "approved" | "already_decided" | "not_found";
+        "membership.ApprovalOutcome": "approved" | "already_decided" | "not_found" | "failed";
         "membership.ApprovalResult": {
             application: components["schemas"]["membership.Application"] | null;
             id: string;
